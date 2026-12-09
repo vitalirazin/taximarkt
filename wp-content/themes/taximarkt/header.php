@@ -28,7 +28,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 		<?php if ( $tm_latest ) : ?>
 			<a class="hd-news" href="<?php echo esc_url( get_permalink( $tm_latest[0] ) ); ?>"><b>Aktuell</b><span><?php echo esc_html( get_the_title( $tm_latest[0] ) ); ?></span><?php echo tm_icon( 'chev', 14 ); // phpcs:ignore ?></a>
 		<?php else : ?>
-			<span class="hd-news"><b>Taximarkt</b><span>Der Marktplatz der Taxibranche</span></span>
+			<span class="hd-news"><b>Taximarkt-Deutschland.de</b><span>Der Marktplatz der Taxibranche</span></span>
 		<?php endif; ?>
 		<nav class="hd-svc" aria-label="Service"><a href="<?php echo esc_url( tm_url( 'werben' ) ); ?>">Mediadaten</a><a href="<?php echo esc_url( tm_url( 'konto', 'firmenprofil' ) ); ?>">Für Dienstleister</a><a href="<?php echo esc_url( tm_url( 'hilfe' ) ); ?>">Hilfe</a></nav>
 		<?php echo tm_lang_switcher( 'hd-lang' ); // phpcs:ignore ?>
