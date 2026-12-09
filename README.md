@@ -7,7 +7,7 @@ Die Seite läuft auf WordPress (IONOS Webhosting, Apache) und braucht nur noch d
 | Plugin | Zweck |
 |---|---|
 | **Koko Analytics** | Besucherstatistik ohne Cookies |
-| **TranslatePress** | Mehrsprachigkeit (Übersetzungen, Sprach-URLs, hreflang) |
+| **GTranslate** oder **TranslatePress** | Mehrsprachigkeit (der Umschalter des aktiven Plugins erscheint im Header) |
 | **WP Fastest Cache** | Seiten-Cache (LiteSpeed Cache cacht auf Apache keine Seiten) |
 
 Das Theme zeigt den TranslatePress-Sprachumschalter im Header, Canonical- und Open-Graph-URLs zeigen auf die jeweilige Sprachversion (`tm_lang_url()` in `seo.php`).
