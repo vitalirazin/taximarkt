@@ -31,6 +31,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 			<span class="hd-news"><b>Taximarkt</b><span>Der Marktplatz der Taxibranche</span></span>
 		<?php endif; ?>
 		<nav class="hd-svc" aria-label="Service"><a href="<?php echo esc_url( tm_url( 'werben' ) ); ?>">Mediadaten</a><a href="<?php echo esc_url( tm_url( 'konto', 'firmenprofil' ) ); ?>">Für Dienstleister</a><a href="<?php echo esc_url( tm_url( 'hilfe' ) ); ?>">Hilfe</a></nav>
+		<?php echo tm_lang_switcher( 'hd-lang' ); // phpcs:ignore ?>
 	</div></div>
 	<div class="wrap hd-row">
 		<?php if ( has_custom_logo() ) : ?>
@@ -88,17 +89,17 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 			<?php if ( $tm_logged ) : ?>
 				<a class="icon-btn" href="<?php echo esc_url( tm_url( 'konto', 'nachrichten' ) ); ?>" aria-label="Postfach, <?php echo (int) $tm_unread; ?> ungelesen"><?php echo tm_icon( 'mail', 18 ); // phpcs:ignore ?><?php if ( $tm_unread ) : ?><span class="cnt"><?php echo (int) $tm_unread; ?></span><?php endif; ?></a>
 			<?php endif; ?>
-			<?php if ( shortcode_exists( 'language-switcher' ) ) : // TranslatePress ?>
-				<div class="hd-lang"><?php echo do_shortcode( '[language-switcher]' ); // phpcs:ignore ?></div>
-			<?php elseif ( shortcode_exists( 'gtranslate' ) ) : // GTranslate ?>
-				<div class="hd-lang"><?php echo do_shortcode( '[gtranslate]' ); // phpcs:ignore ?></div>
-			<?php endif; ?>
 			<a class="btn hd-login" href="<?php echo esc_url( tm_url( 'konto' ) ); ?>" style="border:0" rel="nofollow"><?php echo $tm_logged ? 'Mein Konto' : 'Anmelden'; ?></a>
 			<a class="btn pri hd-cta" href="<?php echo esc_url( tm_url( 'aufgeben' ) ); ?>" rel="nofollow">Anzeige aufgeben</a>
 			<button type="button" class="icon-btn burger" data-menu aria-expanded="false" aria-controls="drawer" aria-label="Menü öffnen"><?php echo tm_icon( 'menu', 20 ); // phpcs:ignore ?></button>
 		</div>
 	</div>
 	<nav class="drawer" id="drawer" aria-label="Menü">
+		<?php $tm_lang = tm_lang_switcher( 'dr-lang' ); ?>
+		<?php if ( $tm_lang ) : ?>
+			<h3>Sprache</h3>
+			<?php echo $tm_lang; // phpcs:ignore ?>
+		<?php endif; ?>
 		<h3>Anzeigen</h3>
 		<ul>
 			<?php foreach ( $tm_groups as $tm_aid => $tm_g ) : ?>

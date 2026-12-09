@@ -5,6 +5,18 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Sprachumschalter des aktiven Übersetzungs-Plugins (TranslatePress oder GTranslate), sonst leer. */
+function tm_lang_switcher( $class ) {
+	if ( shortcode_exists( 'language-switcher' ) ) {
+		$html = do_shortcode( '[language-switcher]' );
+	} elseif ( shortcode_exists( 'gtranslate' ) ) {
+		$html = do_shortcode( '[gtranslate]' );
+	} else {
+		return '';
+	}
+	return $html ? '<div class="' . esc_attr( $class ) . '">' . $html . '</div>' : '';
+}
+
 /** Inline-SVG-Icons (aus dem Prototyp). */
 function tm_icon( $name, $size = 16, $fill = false ) {
 	static $p = array(
