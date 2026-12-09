@@ -1,0 +1,12 @@
+/*
+Theme Name: Taximarkt
+Theme URI: https://taximarkt-deutschland.de/
+Description: Schlankes Theme für den Marktplatz der Taxibranche. Benötigt das Must-Use-Plugin „Taximarkt Core“ (wp-content/mu-plugins). Keine Page-Builder, kein jQuery, ein CSS und ein JS.
+Version: 1.0.0
+Requires at least: 6.4
+Requires PHP: 7.4
+Author: Taximarkt Deutschland
+Text Domain: taximarkt
+License: proprietär
+*/
+/* Die Styles liegen in assets/css/app.css (wird mit Versionsnummer eingebunden). */

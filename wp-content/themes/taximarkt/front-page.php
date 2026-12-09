@@ -1,0 +1,152 @@
+<?php
+/**
+ * Startseite (ersetzt die Elementor-Seite). Texte und Bild im Customizer → Taximarkt → Startseite.
+ */
+get_header();
+
+$tm_top = get_posts( array(
+	'post_type'      => TM_PT,
+	'post_status'    => 'publish',
+	'posts_per_page' => 4,
+	'fields'         => 'ids',
+	'no_found_rows'  => true,
+	'meta_query'     => array( 'relation' => 'OR', array( 'key' => tm_meta_key( 'top' ), 'value' => '1' ), array( 'key' => tm_meta_key( 'featured' ), 'value' => '1' ) ),
+) );
+$tm_new = get_posts( array( 'post_type' => TM_PT, 'post_status' => 'publish', 'posts_per_page' => 8, 'fields' => 'ids', 'no_found_rows' => true ) );
+if ( ! $tm_top ) {
+	$tm_top = array_slice( $tm_new, 0, 4 ); // solange es keine Top-Anzeigen gibt: die neuesten
+}
+$tm_news     = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 5, 'no_found_rows' => true ) );
+$tm_partners = array_slice( array_filter( tm_firmen(), function ( $p ) {
+	return (bool) tm_firma_get( $p->ID, 'premium' );
+} ), 0, 4 );
+$tm_tabs = array(
+	'fahrzeuge'       => array( 'Fahrzeuge', 'Marke, Modell oder Stichwort' ),
+	'betriebsanteile' => array( 'Betriebsanteile', 'Ort oder Stichwort' ),
+	'jobs'            => array( 'Jobs', 'z. B. Nachtschicht, Teilzeit' ),
+	'dienstleister'   => array( 'Dienstleister', 'z. B. Werkstatt, Steuerberatung' ),
+	'teile'           => array( 'Teile & Sonstiges', 'z. B. Taxameter, Dachzeichen' ),
+);
+$tm_hero = get_theme_mod( 'tm_hero_image' );
+?>
+<div class="wrap" style="padding-top:16px"><?php echo tm_notices(); // phpcs:ignore ?><?php echo tm_ad( 'leaderboard' ); // phpcs:ignore ?></div>
+
+<section class="wrap hero">
+	<div class="txt">
+		<p class="over"><?php echo esc_html( get_theme_mod( 'tm_hero_over', 'Marktplatz der Taxibranche' ) ); ?></p>
+		<h1><?php echo esc_html( get_theme_mod( 'tm_hero_title', 'Fahrzeuge, Betriebsanteile & Fahrer an einem Ort.' ) ); ?></h1>
+		<p class="lead"><?php echo esc_html( get_theme_mod( 'tm_hero_lead', 'Für Taxiunternehmen, Selbstständige und Fahrer – mit geprüften Anzeigen und Branchen-News.' ) ); ?></p>
+		<form class="search" role="search" action="<?php echo esc_url( tm_url( 'anzeigen' ) ); ?>">
+			<div class="tabs" role="radiogroup" aria-label="Bereich">
+				<?php $tm_first = true; foreach ( $tm_tabs as $tm_k => $tm_t ) : ?>
+					<label><input type="radio" name="bereich" value="<?php echo esc_attr( $tm_k ); ?>" data-ph="<?php echo esc_attr( $tm_t[1] ); ?>"<?php checked( $tm_first ); ?>><?php echo esc_html( $tm_t[0] ); ?></label>
+				<?php $tm_first = false; endforeach; ?>
+			</div>
+			<div class="row" style="gap:8px">
+				<label style="flex:3 1 220px"><span class="sr">Suchbegriff</span><input class="in" name="q" type="search" placeholder="<?php echo esc_attr( $tm_tabs['fahrzeuge'][1] ); ?>" data-home-q></label>
+				<label><span class="sr">PLZ oder Ort</span><input class="in" name="ort" placeholder="PLZ oder Ort"></label>
+				<button class="btn pri" style="flex:0 0 auto">Suchen</button>
+			</div>
+		</form>
+		<ul class="trust">
+			<li><?php echo tm_icon( 'check' ); // phpcs:ignore ?>Anzeigen werden vor Veröffentlichung geprüft</li>
+			<li><?php echo tm_icon( 'check' ); // phpcs:ignore ?>Standard-Anzeigen kostenlos</li>
+			<li><?php echo tm_icon( 'check' ); // phpcs:ignore ?>Gewerbliche Anbieter gekennzeichnet</li>
+		</ul>
+	</div>
+	<div class="pic">
+		<?php if ( $tm_hero ) : ?>
+			<img src="<?php echo esc_url( $tm_hero ); ?>" alt="<?php echo esc_attr( get_theme_mod( 'tm_hero_alt', '' ) ); ?>" fetchpriority="high" decoding="async" width="900" height="1000">
+		<?php endif; ?>
+	</div>
+</section>
+
+<section class="band"><div class="wrap" style="padding-top:36px;padding-bottom:40px">
+	<div class="sec-h"><h2 style="font-size:22px">Für Unternehmen</h2><p class="sec">Inserieren, Personal finden und sichtbar werden.</p></div>
+	<div class="bizgrid mt16">
+		<?php
+		$tm_biz = array(
+			array( 'Gewerblich inserieren', 'Fahrzeuge und Betriebsanteile mit Firmenangaben anbieten.', tm_url( 'aufgeben' ) ),
+			array( 'Personal finden', 'Stellenanzeigen für Fahrerinnen und Fahrer schalten.', tm_url( 'aufgeben' ) ),
+			array( 'Firmenprofil anlegen', 'Im Dienstleister-Verzeichnis gefunden werden.', tm_url( 'konto', 'firmenprofil' ) ),
+			array( 'Buchhaltung automatisieren', 'Schichtabrechnung, TSE, E-Rechnung und Lohn – mit Rechnern.', tm_url( 'auto' ) ),
+			array( 'Werben', 'Banner, Premium-Platzierung und Sponsoring.', tm_url( 'werben' ) ),
+		);
+		foreach ( $tm_biz as $tm_b ) :
+			?>
+			<a class="biz" href="<?php echo esc_url( $tm_b[2] ); ?>"><span style="display:flex;justify-content:space-between;gap:12px"><strong><?php echo esc_html( $tm_b[0] ); ?></strong><?php echo tm_icon( 'arrow' ); // phpcs:ignore ?></span><span class="sec" style="font-size:13.5px"><?php echo esc_html( $tm_b[1] ); ?></span></a>
+		<?php endforeach; ?>
+	</div>
+</div></section>
+
+<section class="wrap mt48">
+	<div class="sec-h"><h2>Bereiche</h2><?php echo tm_more( tm_url( 'kategorien' ), 'Alle Kategorien' ); // phpcs:ignore ?></div>
+	<div class="areas mt24">
+		<?php foreach ( tm_grouped_cats() as $tm_aid => $tm_g ) : ?>
+			<div><h3><a href="<?php echo esc_url( 'dienstleister' === $tm_aid ? tm_url( 'dienstl' ) : tm_area_url( $tm_aid ) ); ?>" style="display:inline;font-size:15px;font-weight:600"><?php echo esc_html( $tm_g['area']['name'] ); ?></a></h3><ul>
+				<?php foreach ( $tm_g['terms'] as $tm_t ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $tm_t ) ); ?>"><span><?php echo esc_html( $tm_t->name ); ?></span><?php if ( $tm_t->description ) : ?><small><?php echo esc_html( wp_trim_words( $tm_t->description, 6, '…' ) ); ?></small><?php endif; ?></a></li>
+				<?php endforeach; ?>
+			</ul></div>
+		<?php endforeach; ?>
+	</div>
+</section>
+
+<?php if ( $tm_top ) : ?>
+<section class="wrap mt64">
+	<div class="sec-h"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>Top-Anzeigen</h2><span class="muted" style="font-size:13px">Hervorgehobene Anzeigen</span></div><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
+	<div class="grid mt24"><?php foreach ( $tm_top as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
+</section>
+<?php endif; ?>
+
+<div class="wrap mt48"><?php echo tm_ad( 'billboard' ); // phpcs:ignore ?></div>
+
+<?php if ( $tm_news ) : $tm_f = array_shift( $tm_news ); ?>
+<section class="wrap mt64">
+	<div class="sec-h"><h2>Branchen-News</h2>
+		<div class="row" style="flex:0 1 auto;gap:16px;align-items:center">
+			<div class="seg" role="group" aria-label="Nach Zielgruppe">
+				<?php foreach ( array( 'fahrer' => 'Fahrer', 'selbststaendige' => 'Selbstständige', 'unternehmer' => 'Unternehmer' ) as $tm_slug => $tm_l ) : $tm_cat = get_category_by_slug( $tm_slug ); if ( ! $tm_cat ) { continue; } ?>
+					<a href="<?php echo esc_url( get_category_link( $tm_cat ) ); ?>"><?php echo esc_html( $tm_l ); ?></a>
+				<?php endforeach; ?>
+			</div>
+			<?php echo tm_more( tm_url( 'news' ), 'Alle News' ); // phpcs:ignore ?>
+		</div>
+	</div>
+	<div class="news-top mt24">
+		<article>
+			<?php if ( has_post_thumbnail( $tm_f ) ) : ?><div class="wide-img"><?php echo get_the_post_thumbnail( $tm_f, 'large', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div><?php endif; ?>
+			<span class="muted mt8" style="font-size:12.5px"><?php echo esc_html( implode( ', ', wp_list_pluck( get_the_category( $tm_f->ID ), 'name' ) ) ); ?></span>
+			<h3 style="font-size:26px;line-height:1.25"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_f ) ); ?>" style="text-decoration:none"><?php echo esc_html( get_the_title( $tm_f ) ); ?></a></h3>
+			<p class="sec" style="font-size:16px"><?php echo esc_html( get_the_excerpt( $tm_f ) ); ?></p>
+			<span class="muted" style="font-size:13px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_f ) ); ?></span>
+		</article>
+		<?php if ( $tm_news ) : ?>
+		<ul class="list">
+			<?php foreach ( $tm_news as $tm_n ) : ?>
+				<li><span class="thumb" style="width:96px"><?php echo get_the_post_thumbnail( $tm_n, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_n ) ); ?>" style="font-weight:600;line-height:1.4;text-decoration:none"><?php echo esc_html( get_the_title( $tm_n ) ); ?></a><span class="muted" style="font-size:12.5px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_n ) ); ?></span></span></li>
+			<?php endforeach; ?>
+		</ul>
+		<?php endif; ?>
+	</div>
+</section>
+<?php endif; ?>
+
+<?php if ( $tm_new ) : ?>
+<section class="wrap mt64">
+	<div class="sec-h"><h2>Neueste Anzeigen</h2><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
+	<ul class="rows mt16"><?php foreach ( array_slice( $tm_new, 0, 6 ) as $tm_id ) { echo tm_row( $tm_id ); } // phpcs:ignore ?></ul>
+</section>
+<?php endif; ?>
+
+<?php if ( $tm_partners ) : ?>
+<section class="wrap mt64">
+	<div class="sec-h"><h2>Dienstleister mit Taxi-Erfahrung</h2><?php echo tm_more( tm_url( 'dienstl' ), 'Zum Verzeichnis' ); // phpcs:ignore ?></div>
+	<div class="grid mt24"><?php foreach ( $tm_partners as $tm_p ) { echo tm_firma_card( $tm_p ); } // phpcs:ignore ?></div>
+	<p class="muted mt8" style="font-size:12.5px">Premium-Einträge sind bezahlte Platzierungen.</p>
+</section>
+<?php endif; ?>
+
+<?php
+echo tm_newsletter_box(); // phpcs:ignore
+get_footer();

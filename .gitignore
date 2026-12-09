@@ -1,0 +1,36 @@
+# Nur eigener Code gehört ins Repository – kein WordPress-Kern, keine Uploads, keine Fremd-Plugins.
+/wp-admin/
+/wp-includes/
+/wp-*.php
+/index.php
+/license.txt
+/readme.html
+/xmlrpc.php
+/.htaccess
+wp-config.php
+wp-content/uploads/
+wp-content/plugins/
+wp-content/cache/
+wp-content/litespeed/
+wp-content/upgrade/
+wp-content/languages/
+wp-content/debug.log
+wp-content/themes/*
+!wp-content/themes/taximarkt/
+wp-content/mu-plugins/*
+!wp-content/mu-plugins/taximarkt-core.php
+!wp-content/mu-plugins/taximarkt-core/
+
+# Sicherungen und Datenbank-Dumps nie committen
+*.sql
+*.sql.gz
+*.zip
+*.wpress
+
+# System
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+node_modules/
