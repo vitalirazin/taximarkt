@@ -37,7 +37,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 		<?php if ( has_custom_logo() ) : ?>
 			<?php the_custom_logo(); ?>
 		<?php else : ?>
-			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><i aria-hidden="true"></i>Taximarkt</a>
+			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><i aria-hidden="true"></i><span class="lw">Taximarkt<small>Deutschland</small></span></a>
 		<?php endif; ?>
 		<nav class="hd-nav" aria-label="Hauptnavigation">
 			<details data-mega>
