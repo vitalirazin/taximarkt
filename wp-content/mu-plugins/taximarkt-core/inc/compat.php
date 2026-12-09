@@ -184,3 +184,26 @@ add_action( 'init', function () {
 		do_action( 'tm_core_upgraded' );
 	}
 }, 99 );
+
+/**
+ * Aus WPCode übernommen (Snippet 433): „+49 0…“ / „+49 (0)…“ → „+49 …“ in Telefonnummern.
+ */
+function tm_core_fix_phone_zero( $meta_id, $post_id, $meta_key, $value ) {
+	if ( ! in_array( $meta_key, array( 'phone', '_rtcl_whatsapp_number' ), true ) || ! is_string( $value ) ) {
+		return;
+	}
+	$clean = preg_replace( '/^\+49[\s\-]*\(?0\)?[\s\-]*/', '+49 ', $value );
+	if ( null !== $clean && $clean !== $value ) {
+		update_post_meta( $post_id, $meta_key, $clean );
+	}
+}
+add_action( 'added_post_meta', 'tm_core_fix_phone_zero', 10, 4 );
+add_action( 'updated_post_meta', 'tm_core_fix_phone_zero', 10, 4 );
+
+/**
+ * Aus WPCode übernommen (Snippet 436): Mails immer von info@taximarkt-deutschland.de.
+ */
+add_action( 'phpmailer_init', function ( $phpmailer ) {
+	$phpmailer->setFrom( 'info@taximarkt-deutschland.de', 'Taximarkt-Deutschland.de', false );
+	$phpmailer->Sender = 'info@taximarkt-deutschland.de';
+}, 999 );
