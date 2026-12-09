@@ -17,7 +17,7 @@ $tm_col    = function ( $title, $links ) {
 <footer class="ft-main">
 	<div class="wrap ft-grid">
 		<div class="stack" style="gap:12px">
-			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" style="font-size:17px"><i aria-hidden="true"></i><span class="lw">Taximarkt<small>Deutschland</small></span></a>
+			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" style="font-size:17px"><i aria-hidden="true"></i><span class="lw">Taximarkt-Deutschland.de</span></a>
 			<p class="sec" style="font-size:14px">Marktplatz und Branchen-News für Taxiunternehmen, Selbstständige und Fahrer.</p>
 		</div>
 		<?php
