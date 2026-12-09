@@ -39,7 +39,8 @@ Unter Plugins **deaktivieren (nicht löschen)**:
 - Classified Listing (und Classified Listing Pro/Store, falls vorhanden)
 - Elementor (und Elementor Pro)
 - Limit Login Attempts Reloaded (die Login-Sperre ist jetzt eingebaut: 5 Versuche je 15 Minuten)
-- alle übrigen Plugins außer **LiteSpeed Cache** und **Koko Analytics**
+- alle übrigen Plugins außer **Koko Analytics**, **TranslatePress** und **WP Fastest Cache** (GTranslate und Loco Translate werden neben TranslatePress nicht gebraucht – vorher prüfen, welches Übersetzungs-Plugin tatsächlich aktiv ist)
+- vorher in **WPCode** (Insert Headers and Footers) nachsehen, ob dort Code steckt (z. B. AdSense, Search-Console-Bestätigung), und ihn ins Theme oder in den Customizer übernehmen
 - Das MCP-Adapter-Plugin entfernen, wenn es nicht mehr gebraucht wird (Sicherheitsrisiko, wenn offen)
 
 ## 6. Theme aktivieren
@@ -75,14 +76,19 @@ Design → Customizer → **Taximarkt**:
 - Preise: Top-Anzeige, Premium, Bannerformate (leer = „auf Anfrage“)
 - Menüs: „Footer Service“ und „Footer Rechtliches“ (optional; ohne Menü erscheinen Standard-Links)
 
-## 9. LiteSpeed Cache
+## 9. Cache (WP Fastest Cache)
 
-- Cache → Ausschließen → URIs: `/mein-konto/` und `/anzeige-aufgeben/` (das Theme sendet zusätzlich no-cache)
-- Cache → Cache für angemeldete Benutzer: **aus**
-- Cache → REST-API cachen: **aus**
-- Seitenoptimierung: CSS/JS minifizieren **an**, CSS/JS kombinieren **aus** (nur je eine Datei), „JS verzögern“ für `app.js` nicht nötig (lädt bereits mit `defer`)
-- Bildoptimierung: WebP **an**
-- Nach der Umstellung: Werkzeuge → **Alles leeren**
+Der Server ist Apache – LiteSpeed Cache würde dort keine Seiten cachen. WP Fastest Cache bleibt:
+
+- Cache-System **an**, „Für angemeldete Benutzer nicht cachen“ **an**
+- Ausnahmen (Exclude) → Seiten: `mein-konto`, `anzeige-aufgeben` (das Theme sendet zusätzlich no-cache)
+- Minify HTML/CSS **an**, „Combine JS“ **aus** (nur eine JS-Datei, mit `defer`)
+- Nach der Umstellung: **Cache löschen**
+
+## 9a. TranslatePress
+
+- Einstellungen → TranslatePress: Sprachen prüfen; Sprachumschalter erscheint automatisch im Header (Shortcode `[language-switcher]`)
+- Nach dem Theme-Wechsel die wichtigsten Seiten im Übersetzungs-Editor prüfen: Texte des neuen Themes sind neue Zeichenketten und müssen einmal übersetzt werden (automatische Übersetzung, falls eingerichtet)
 
 ## 10. Tests
 

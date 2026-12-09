@@ -88,6 +88,9 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 			<?php if ( $tm_logged ) : ?>
 				<a class="icon-btn" href="<?php echo esc_url( tm_url( 'konto', 'nachrichten' ) ); ?>" aria-label="Postfach, <?php echo (int) $tm_unread; ?> ungelesen"><?php echo tm_icon( 'mail', 18 ); // phpcs:ignore ?><?php if ( $tm_unread ) : ?><span class="cnt"><?php echo (int) $tm_unread; ?></span><?php endif; ?></a>
 			<?php endif; ?>
+			<?php if ( shortcode_exists( 'language-switcher' ) ) : ?>
+				<div class="hd-lang"><?php echo do_shortcode( '[language-switcher]' ); // phpcs:ignore ?></div>
+			<?php endif; ?>
 			<a class="btn hd-login" href="<?php echo esc_url( tm_url( 'konto' ) ); ?>" style="border:0" rel="nofollow"><?php echo $tm_logged ? 'Mein Konto' : 'Anmelden'; ?></a>
 			<a class="btn pri hd-cta" href="<?php echo esc_url( tm_url( 'aufgeben' ) ); ?>" rel="nofollow">Anzeige aufgeben</a>
 			<button type="button" class="icon-btn burger" data-menu aria-expanded="false" aria-controls="drawer" aria-label="Menü öffnen"><?php echo tm_icon( 'menu', 20 ); // phpcs:ignore ?></button>

@@ -2,12 +2,15 @@
 
 Code für [taximarkt-deutschland.de](https://taximarkt-deutschland.de/): Kleinanzeigen-Marktplatz für die Taxibranche mit Fahrzeugen, Betriebsanteilen, Jobs, Dienstleistern, Teilen, Branchen-News und Automatisierungs-Rechnern.
 
-Die Seite läuft auf WordPress und braucht nur noch zwei Plugins:
+Die Seite läuft auf WordPress (IONOS Webhosting, Apache) und braucht nur noch diese Plugins:
 
 | Plugin | Zweck |
 |---|---|
-| **LiteSpeed Cache** | Seiten-Cache, Bildoptimierung, CSS/JS-Minify |
 | **Koko Analytics** | Besucherstatistik ohne Cookies |
+| **TranslatePress** | Mehrsprachigkeit (Übersetzungen, Sprach-URLs, hreflang) |
+| **WP Fastest Cache** | Seiten-Cache (LiteSpeed Cache cacht auf Apache keine Seiten) |
+
+Das Theme zeigt den TranslatePress-Sprachumschalter im Header, Canonical- und Open-Graph-URLs zeigen auf die jeweilige Sprachversion (`tm_lang_url()` in `seo.php`).
 
 Alles andere (Kleinanzeigen, Konten, Postfach, Merkliste, Suchaufträge, Firmenprofile, Bewertungen, Formulare, Newsletter-Anmeldung, SEO, Sicherheit) erledigen ein MU-Plugin und ein Theme aus diesem Repository.
 

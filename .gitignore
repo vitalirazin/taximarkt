@@ -34,3 +34,6 @@ desktop.ini
 .vscode/
 .idea/
 node_modules/
+
+# Upload-Pakete (werden aus dem Code gebaut)
+/dist/

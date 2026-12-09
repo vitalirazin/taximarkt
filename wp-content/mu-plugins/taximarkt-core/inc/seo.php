@@ -115,7 +115,25 @@ add_action( 'wp_head', function () {
 	}
 }, 2 );
 
+/**
+ * URL in der aktuell angezeigten Sprache (TranslatePress: /en/…, /pl/… usw.).
+ * Ohne TranslatePress oder in der Standardsprache unverändert.
+ */
+function tm_lang_url( $url ) {
+	global $TRP_LANGUAGE; // phpcs:ignore WordPress.NamingConventions.ValidVariableName
+	if ( ! $url || empty( $TRP_LANGUAGE ) || ! class_exists( 'TRP_Translate_Press' ) ) {
+		return $url;
+	}
+	$trp  = TRP_Translate_Press::get_trp_instance();
+	$conv = $trp ? $trp->get_component( 'url_converter' ) : null;
+	return $conv ? $conv->get_url_for_language( $TRP_LANGUAGE, $url, '' ) : $url;
+}
+
 function tm_canonical_url() {
+	return tm_lang_url( tm_canonical_url_base() );
+}
+
+function tm_canonical_url_base() {
 	if ( is_singular() ) {
 		return get_permalink( get_queried_object_id() );
 	}
