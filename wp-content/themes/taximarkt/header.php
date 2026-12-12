@@ -37,7 +37,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 		<?php if ( has_custom_logo() ) : ?>
 			<?php the_custom_logo(); ?>
 		<?php else : ?>
-			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><img class="logo-full" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo.svg' ); ?>" width="149" height="44" alt="Taximarkt Deutschland"><img class="logo-icon" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/icon.svg' ); ?>" width="40" height="40" alt=""></a>
+			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><img class="logo-full" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo.svg' ); ?>" width="149" height="44" alt="Taximarkt Deutschland"></a>
 		<?php endif; ?>
 		<nav class="hd-nav" aria-label="Hauptnavigation">
 			<details data-mega>
