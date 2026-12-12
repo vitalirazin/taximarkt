@@ -94,7 +94,7 @@ function tm_price( $key ) {
 	return '' === $v ? 'auf Anfrage' : $v;
 }
 
-/** Regulärer Preis (für die Streichung) oder leer. */
+/** Späterer Preis (ab 01.07.2027, Customizer-Feld tm_pr_*) oder leer. */
 function tm_price_regular( $key ) {
 	$all = tm_price_settings();
 	$def = isset( $all[ 'tm_p_' . $key ] ) ? $all[ 'tm_p_' . $key ][2] : '';
