@@ -327,7 +327,7 @@ function tm_ad( $fmt ) {
 		return ''; // nichts gebucht: Fläche ausblenden (kein Platzhalter)
 	}
 	$inner = '<a class="ad-slot has-img ad-' . $fmt . '" href="' . esc_url( $link ? $link : '#' ) . '" rel="sponsored noopener" target="_blank"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"></a>';
-	return '<aside class="ad ad-wrap-' . esc_attr( $fmt ) . '" aria-label="Werbung"><span>Anzeige</span>' . $inner . '</aside>';
+	return '<aside class="ad ad-wrap-' . esc_attr( $fmt ) . '" aria-label="Werbung"><span>Werbung</span>' . $inner . '</aside>';
 }
 
 /* ---------------------------------------------------------- Newsletter */
