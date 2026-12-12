@@ -2,7 +2,7 @@
 
 Ablauf: Kunde fragt die Top-Anzeige an (Formular „Anzeige aufgeben“ → „Top-Anzeige anfragen“, oder /werben/) → **E-Mail 1: Angebot** → Kunde antwortet „Ich nehme das Angebot an“ → **E-Mail 2: Vertragsbestätigung + Rechnung** → Top-Anzeige im Backend einschalten (Kleinanzeigen → Anzeige bearbeiten → Häkchen „Top-Anzeige“; dort steht auch „Anbieter wünscht Top-Anzeige“).
 
-**Achtung:** Das Häkchen läuft **nicht** automatisch ab. Enddatum im Kalender notieren und nach 30 Tagen das Häkchen wieder entfernen. Läuft die Anzeige selbst vorher ab (30 Tage ab Freigabe), die Anzeige unter „Mein Konto“ bzw. im Backend verlängern, damit der Kunde seine 30 Top-Tage bekommt.
+**Automatik:** Mit dem Häkchen (bei einer noch nicht freigegebenen Anzeige: mit der Freigabe) startet die Top-Laufzeit von 30 Tagen. Die Box „Top-Laufzeit“ zeigt „Top bis …“, das Datum lässt sich dort ändern (z. B. bei Variante B auf Start + 30 Tage). Läuft die Anzeige selbst früher ab, wird sie automatisch bis zum Top-Ende verlängert. Nach Ablauf entfernt die nächtliche Aufgabe das Häkchen und schickt dem Anbieter die E-Mail „Ihre Top-Anzeige ist beendet“. Bei Variante B das Häkchen erst am Starttag setzen.
 
 Platzhalter in `[eckigen Klammern]` ersetzen. Preise: Einführungspreis 9 € inkl. 19 % USt. (= 7,56 € netto + 1,44 € USt.), ab 01.07.2027: 19 € inkl. 19 % USt. (= 15,97 € netto + 3,03 € USt.). Bei Preisänderung im Customizer hier mit anpassen.
 
@@ -24,7 +24,8 @@ vielen Dank für Ihr Interesse an einer Top-Anzeige. Gern machen wir Ihnen folge
 - Hervorhebung mit dem Zeichen „Top“ für **30 Tage** ab Freischaltung
 - Anzeige steht in der Standardansicht „Neueste zuerst“ vor den übrigen Anzeigen – in der Liste „Alle Anzeigen“ und in ihrer Kategorie
 - Anzeige erscheint im Bereich „Top-Anzeigen“ auf der Startseite (sofern nicht ohnehin unter „Neueste Anzeigen“)
-- Die Top-Anzeige endet nach 30 Tagen automatisch. Es entsteht kein Abo, Sie müssen nichts kündigen.
+- Die Top-Anzeige endet nach 30 Tagen automatisch, Sie erhalten dann eine kurze E-Mail. Es entsteht kein Abo, Sie müssen nichts kündigen.
+- Läuft Ihre Anzeige vorher ab, verlängern wir sie automatisch bis zum Ende der Top-Laufzeit.
 
 **Preis:** 9,00 € (Einführungspreis) inkl. 19 % USt.
 (Ab 01.07.2027 kostet die Top-Anzeige 19,00 € inkl. 19 % USt. Wer bis zum 30.06.2027 bucht, behält den Einführungspreis für weitere Buchungen 12 Monate ab dieser Buchung.)
