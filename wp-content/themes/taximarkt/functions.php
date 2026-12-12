@@ -20,6 +20,7 @@ require_once __DIR__ . '/inc/template-tags.php';
 require_once __DIR__ . '/inc/customizer.php';
 require_once __DIR__ . '/inc/shortcodes.php';
 require_once __DIR__ . '/inc/legal.php';
+require_once __DIR__ . '/inc/top.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
