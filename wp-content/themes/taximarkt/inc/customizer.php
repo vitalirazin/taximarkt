@@ -100,6 +100,11 @@ function tm_price_regular( $key ) {
 	return trim( (string) get_theme_mod( 'tm_pr_' . $key, $def ) );
 }
 
+/** Preisangabe escapen; „19 € / Monat“ wird nicht umbrochen. */
+function tm_price_nobreak( $v ) {
+	return preg_replace( '/(\d[\d.,]*) € \/ (\S+)/u', '<span style="white-space:nowrap">$1&nbsp;€&nbsp;/&nbsp;$2</span>', esc_html( $v ) );
+}
+
 /** Hinweistext (Customizer) mit Vorgabe. */
 function tm_price_text( $key ) {
 	$all = tm_price_text_settings();
