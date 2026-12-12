@@ -65,6 +65,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 <section class="wrap home-new">
 	<div class="sec-h"><h2>Neueste Anzeigen</h2><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
 	<div class="grid mt16"><?php foreach ( $tm_new as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
+	<?php echo tm_sort_note(); // phpcs:ignore ?>
 </section>
 <?php endif; ?>
 
@@ -103,6 +104,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 <section class="wrap mt48">
 	<div class="sec-h"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>Top-Anzeigen</h2><span class="muted" style="font-size:13px">Hervorgehobene Anzeigen</span></div><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
 	<div class="grid mt24"><?php foreach ( $tm_top as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
+	<?php echo tm_sort_note(); // phpcs:ignore ?>
 </section>
 <?php endif; ?>
 

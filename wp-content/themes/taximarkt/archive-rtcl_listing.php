@@ -130,6 +130,7 @@ $tm_ids = wp_list_pluck( $wp_query->posts, 'ID' );
 					<div class="grid"><?php foreach ( array_slice( $tm_ids, 6 ) as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
 				<?php endif; ?>
 				<nav class="pager" aria-label="Seiten"><?php echo paginate_links( array( 'prev_text' => 'Zurück', 'next_text' => 'Weiter', 'mid_size' => 1 ) ); // phpcs:ignore ?></nav>
+				<?php echo tm_sort_note(); // phpcs:ignore ?>
 			<?php elseif ( ! $tm_firmen ) : ?>
 				<div class="box"><h2 style="font-size:18px">Keine Anzeigen gefunden</h2><p class="sec mt8">Ändern Sie die Filter oder speichern Sie einen Suchauftrag – neue Treffer schicken wir Ihnen per E-Mail.</p>
 					<div class="row mt16" style="gap:8px"><a class="btn none" href="<?php echo esc_url( $tm_base ); ?>">Filter zurücksetzen</a><a class="btn pri none" href="<?php echo esc_url( tm_url( 'aufgeben' ) ); ?>">Gesuch aufgeben</a></div></div>

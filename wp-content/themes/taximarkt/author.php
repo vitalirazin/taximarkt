@@ -15,6 +15,7 @@ $tm_f   = tm_user_firma( $tm_a->ID );
 	</div>
 	<?php if ( $tm_ids ) : ?>
 		<div class="grid mt32"><?php foreach ( $tm_ids as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
+		<?php echo tm_sort_note(); // phpcs:ignore ?>
 	<?php else : ?>
 		<p class="sec mt32">Derzeit keine aktiven Anzeigen.</p>
 	<?php endif; ?>

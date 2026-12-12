@@ -47,7 +47,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 	}
 
 	// Preise (Werben / Beratung)
-	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preise für die Seite „Werben“. Je Format: aktueller Preis (z. B. Einführungspreis) und regulärer Preis (wird klein durchgestrichen angezeigt). Preis leer = „auf Anfrage“, regulär leer = keine Streichung.' ) );
+	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preise für die Seite „Werben“. Je Format: aktueller Preis (Einführungspreis) und „Preis ab 01.07.2027“ – erscheint klein darunter als „ab 01.07.2027: X €“, nicht durchgestrichen. Top-Anzeige als Endpreis inkl. 19 % USt. eintragen (der Zusatz „inkl. 19 % USt.“ erscheint automatisch), alle anderen Formate netto. Preis leer = „auf Anfrage“, Preis ab 01.07.2027 leer = keine zweite Zeile.' ) );
 	foreach ( tm_price_text_settings() as $id => $p ) {
 		$c->add_setting( $id, array( 'default' => $p[1], 'sanitize_callback' => 'sanitize_text_field' ) );
 		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices', 'type' => 'textarea' ) );
@@ -57,7 +57,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices' ) );
 		$rid = str_replace( 'tm_p_', 'tm_pr_', $id );
 		$c->add_setting( $rid, array( 'default' => $p[2], 'sanitize_callback' => 'sanitize_text_field' ) );
-		$c->add_control( $rid, array( 'label' => $p[0] . ' – regulär', 'section' => 'tm_prices' ) );
+		$c->add_control( $rid, array( 'label' => $p[0] . ' – Preis ab 01.07.2027', 'section' => 'tm_prices' ) );
 	}
 } );
 
@@ -69,10 +69,10 @@ function tm_price_text_settings() {
 	);
 }
 
-/** Format => [Label, Preis, regulärer Preis]. */
+/** Format => [Label, Einführungspreis, Preis ab 01.07.2027]. */
 function tm_price_settings() {
 	return array(
-		'tm_p_top'         => array( 'Top-Anzeige (30 Tage)', '9 €', '19 €' ),
+		'tm_p_top'         => array( 'Top-Anzeige (30 Tage, inkl. USt.)', '9 €', '19 €' ),
 		'tm_p_premium'     => array( 'Premium-Eintrag Dienstleister', '3 Monate kostenlos, dann 19 € / Monat', '29 € / Monat' ),
 		'tm_p_leaderboard' => array( 'Leaderboard', '49 € / Monat', '99 € / Monat' ),
 		'tm_p_billboard'   => array( 'Billboard', '59 € / Monat', '149 € / Monat' ),
@@ -93,7 +93,7 @@ function tm_price( $key ) {
 	return '' === $v ? 'auf Anfrage' : $v;
 }
 
-/** Regulärer Preis (für die Streichung) oder leer. */
+/** Preis ab 01.07.2027 (klein unter dem Einführungspreis, nicht durchgestrichen) oder leer. */
 function tm_price_regular( $key ) {
 	$all = tm_price_settings();
 	$def = isset( $all[ 'tm_p_' . $key ] ) ? $all[ 'tm_p_' . $key ][2] : '';

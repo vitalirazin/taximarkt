@@ -451,4 +451,49 @@
 		c.addEventListener('change', draw);
 		draw();
 	});
+
+	/* ---------- Sprachwahl: Übersetzung (GTranslate/Google) erst nach Auswahl laden ---------- */
+	var langSel = $$('[data-tm-lang]');
+	if (langSel.length) {
+		var DEF = 'de';
+		var langs = langSel[0] ? Array.prototype.map.call(langSel[0].options, function (o) { return o.value; }) : [DEF];
+		var loadGt = function (cb) {
+			if (window.__GT && window.__GT.translator) { if (cb) { cb(); } return; }
+			if (!window.tmGtScript) {
+				window.gtranslateSettings = { default_language: DEF, languages: langs, url_structure: 'none', wrapper_selector: '.tm-lang' };
+				window.tmGtScript = document.createElement('script');
+				window.tmGtScript.src = 'https://cdn.gtranslate.net/widgets/latest/lib.min.js';
+				document.body.appendChild(window.tmGtScript);
+			}
+			if (cb) { window.tmGtScript.addEventListener('load', cb, { once: true }); }
+		};
+		var cur = DEF;
+		try { var st = JSON.parse(localStorage.getItem('__GT_TRANSLATE_LANGS')); if (st && typeof st.tgtLang === 'string') { cur = st.tgtLang; } } catch (e) { /* leer */ }
+		if (langs.indexOf(cur) < 0) { cur = DEF; }
+		langSel.forEach(function (s) {
+			s.value = cur;
+			s.addEventListener('change', function () {
+				var l = s.value;
+				langSel.forEach(function (x) { x.value = l; });
+				loadGt(function () { window.__GT.translator.translate(DEF, l); });
+			});
+		});
+		// Früher gewählte Sprache: Übersetzung beim Weiterklicken fortsetzen.
+		if (cur !== DEF) { loadGt(); }
+	}
+
+	/* ---------- Werbeanfrage: Firmenname + Unternehmer-Bestätigung nur für B2B-Formate ---------- */
+	$$('[data-werben-form]').forEach(function (f) {
+		var sel = $('[data-werbeform]', f), firma = $('input[name="firma"]', f), req = $('[data-req]', f), unt = $('[data-unternehmer]', f);
+		if (!sel) { return; }
+		var sync = function () {
+			var o = sel.options[sel.selectedIndex];
+			var b2b = !o || o.getAttribute('data-b2b') !== '0';
+			if (firma) { firma.required = b2b; }
+			if (req) { req.hidden = !b2b; }
+			if (unt) { unt.hidden = !b2b; $('input', unt).required = b2b; }
+		};
+		sel.addEventListener('change', sync);
+		sync();
+	});
 })();

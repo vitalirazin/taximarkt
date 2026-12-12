@@ -56,6 +56,7 @@ foreach ( $tm_revs as $tm_r ) {
 
 			<section aria-labelledby="rev-h">
 				<h2 id="rev-h" style="font-size:22px">Bewertungen</h2>
+				<p class="muted mt8 rev-note">So entstehen die Bewertungen: Bewerten können nur angemeldete Mitglieder, je Mitglied eine Bewertung pro Firma, nicht für die eigene Firma. Wir prüfen nicht, ob ein Kauf oder Auftrag stattgefunden hat. Bewertungen erscheinen sofort; gemeldete Verstöße gegen die <a href="<?php echo esc_url( tm_url( 'nutzung' ) . '#bewertungen' ); ?>">Regeln</a> entfernen wir.</p>
 				<?php if ( $tm_revs ) : ?>
 					<ul class="rows mt16">
 						<?php foreach ( $tm_revs as $tm_r ) : ?>

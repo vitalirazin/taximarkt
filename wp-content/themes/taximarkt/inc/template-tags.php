@@ -10,7 +10,7 @@ function tm_lang_switcher( $class ) {
 	if ( shortcode_exists( 'language-switcher' ) ) {
 		$html = do_shortcode( '[language-switcher]' );
 	} elseif ( shortcode_exists( 'gtranslate' ) ) {
-		$html = do_shortcode( '[gtranslate]' );
+		return tm_lang_switcher_gt( $class ); // eigene Auswahl, lädt Google erst nach der Wahl (inc/legal.php)
 	} else {
 		return '';
 	}

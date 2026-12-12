@@ -19,6 +19,7 @@ if ( ! function_exists( 'tm_get' ) ) {
 require_once __DIR__ . '/inc/template-tags.php';
 require_once __DIR__ . '/inc/customizer.php';
 require_once __DIR__ . '/inc/shortcodes.php';
+require_once __DIR__ . '/inc/legal.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -95,7 +96,7 @@ function tm_notices() {
 	$code = isset( $_GET['tm_msg'] ) ? sanitize_key( $_GET['tm_msg'] ) : ''; // phpcs:ignore
 	$out  = '';
 	if ( $code ) {
-		$n = tm_notice_text( $code );
+		$n = 'b2b_missing' === $code ? array( 'bad', 'Dieses Werbeformat buchen nur Unternehmer. Bitte Firmenname angeben und bestätigen, dass Sie als Unternehmer buchen.' ) : tm_notice_text( $code );
 		if ( $n ) {
 			$out .= '<p class="note ' . esc_attr( $n[0] ) . '" role="' . ( 'bad' === $n[0] ? 'alert' : 'status' ) . '">' . esc_html( $n[1] ) . '</p>';
 		}
