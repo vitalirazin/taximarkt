@@ -353,6 +353,13 @@ details.drop-form>summary::-webkit-details-marker{display:none}
 .ptbl dt b{font-weight:600;font-size:14.5px}.ptbl dt span{font-size:12.5px;color:var(--mut);line-height:1.4}
 .ptbl dd{margin:0;font-weight:600;white-space:nowrap;font-size:14.5px}
 
+/* Preistabelle Werben */
+.price-hint{display:inline-block;padding:10px 14px;border-radius:8px;background:var(--y1);border:1px solid var(--y2);font-size:14.5px;font-weight:500;color:var(--ink)}
+.pcell{min-width:170px}
+.pcell b{display:block;font-size:17px;font-weight:600;line-height:1.3}
+.pcell small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.pcell s{text-decoration-thickness:1px}
+
 /* Seitennavigation */
 .pager{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:32px}
 .pager .page-numbers{display:inline-flex;align-items:center;justify-content:center;min-width:40px;min-height:36px;padding:0 12px;border:1px solid var(--line2);border-radius:6px;text-decoration:none;font-size:13.5px}

@@ -47,29 +47,61 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 	}
 
 	// Preise (Werben / Beratung)
-	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preisangaben für die Seiten „Werben“ und „Automatisierung“. Leer lassen = „auf Anfrage“.' ) );
+	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preise für die Seite „Werben“. Je Format: aktueller Preis (z. B. Einführungspreis) und regulärer Preis (wird klein durchgestrichen angezeigt). Preis leer = „auf Anfrage“, regulär leer = keine Streichung.' ) );
+	foreach ( tm_price_text_settings() as $id => $p ) {
+		$c->add_setting( $id, array( 'default' => $p[1], 'sanitize_callback' => 'sanitize_text_field' ) );
+		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices', 'type' => 'textarea' ) );
+	}
 	foreach ( tm_price_settings() as $id => $p ) {
 		$c->add_setting( $id, array( 'default' => $p[1], 'sanitize_callback' => 'sanitize_text_field' ) );
 		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices' ) );
+		$rid = str_replace( 'tm_p_', 'tm_pr_', $id );
+		$c->add_setting( $rid, array( 'default' => $p[2], 'sanitize_callback' => 'sanitize_text_field' ) );
+		$c->add_control( $rid, array( 'label' => $p[0] . ' – regulär', 'section' => 'tm_prices' ) );
 	}
 } );
 
-function tm_price_settings() {
+/** Hinweistexte über/unter der Preistabelle. */
+function tm_price_text_settings() {
 	return array(
-		'tm_p_top'         => array( 'Top-Anzeige (30 Tage)', '' ),
-		'tm_p_premium'     => array( 'Premium-Eintrag Dienstleister', '' ),
-		'tm_p_leaderboard' => array( 'Leaderboard', '' ),
-		'tm_p_billboard'   => array( 'Billboard', '' ),
-		'tm_p_rectangle'   => array( 'Medium Rectangle', '' ),
-		'tm_p_sky'         => array( 'Skyscraper', '' ),
-		'tm_p_artikel'     => array( 'Artikel-Banner', '' ),
-		'tm_p_katspons'    => array( 'Kategorie-Sponsoring', '' ),
-		'tm_p_nlspons'     => array( 'Newsletter-Sponsor', '' ),
-		'tm_p_ratgeber'    => array( 'Ratgeber-Beitrag', '' ),
+		'tm_p_hinweis' => array( 'Hinweis über der Tabelle', 'Einführungspreise bis 30.06.2027 – wer bis dahin bucht, behält den Preis 12 Monate.' ),
+		'tm_p_rabatt'  => array( 'Rabatte (unter der Tabelle)', 'Rabatte: 10 % ab 6 Monaten, 20 % ab 12 Monaten.' ),
 	);
 }
 
+/** Format => [Label, Preis, regulärer Preis]. */
+function tm_price_settings() {
+	return array(
+		'tm_p_top'         => array( 'Top-Anzeige (30 Tage)', '9 €', '19 €' ),
+		'tm_p_premium'     => array( 'Premium-Eintrag Dienstleister', '3 Monate kostenlos, dann 19 € / Monat', '29 € / Monat' ),
+		'tm_p_leaderboard' => array( 'Leaderboard', '49 € / Monat', '99 € / Monat' ),
+		'tm_p_billboard'   => array( 'Billboard', '59 € / Monat', '149 € / Monat' ),
+		'tm_p_rectangle'   => array( 'Medium Rectangle', '29 € / Monat', '59 € / Monat' ),
+		'tm_p_sky'         => array( 'Skyscraper', '29 € / Monat', '79 € / Monat' ),
+		'tm_p_artikel'     => array( 'Artikel-Banner', '19 € / Monat', '49 € / Monat' ),
+		'tm_p_katspons'    => array( 'Kategorie-Sponsoring', '29 € / Monat', '49 € / Monat' ),
+		'tm_p_nlspons'     => array( 'Newsletter-Sponsor', '19 € / Ausgabe', '39 € / Ausgabe' ),
+		'tm_p_ratgeber'    => array( 'Ratgeber-Beitrag', '79 € einmalig', '149 € einmalig' ),
+	);
+}
+
+/** Aktueller Preis eines Formats (Customizer), sonst „auf Anfrage“. */
 function tm_price( $key ) {
-	$v = get_theme_mod( 'tm_p_' . $key, '' );
+	$all = tm_price_settings();
+	$def = isset( $all[ 'tm_p_' . $key ] ) ? $all[ 'tm_p_' . $key ][1] : '';
+	$v   = trim( (string) get_theme_mod( 'tm_p_' . $key, $def ) );
 	return '' === $v ? 'auf Anfrage' : $v;
+}
+
+/** Regulärer Preis (für die Streichung) oder leer. */
+function tm_price_regular( $key ) {
+	$all = tm_price_settings();
+	$def = isset( $all[ 'tm_p_' . $key ] ) ? $all[ 'tm_p_' . $key ][2] : '';
+	return trim( (string) get_theme_mod( 'tm_pr_' . $key, $def ) );
+}
+
+/** Hinweistext (Customizer) mit Vorgabe. */
+function tm_price_text( $key ) {
+	$all = tm_price_text_settings();
+	return trim( (string) get_theme_mod( 'tm_p_' . $key, isset( $all[ 'tm_p_' . $key ] ) ? $all[ 'tm_p_' . $key ][1] : '' ) );
 }
