@@ -72,7 +72,7 @@ $tm_td = 'padding:10px;border-bottom:1px solid var(--line)';
 				</div>
 				<div class="row">
 					<label class="f">E-Mail-Adresse *<input class="in" type="email" name="email" required autocomplete="email"></label>
-					<label class="f" data-firma>Firmenname<span data-req> *</span><input class="in" name="firma" required autocomplete="organization"></label>
+					<label class="f" data-firma><span>Firmenname<span data-req> *</span></span><input class="in" name="firma" required autocomplete="organization"></label>
 				</div>
 				<label class="f">Nachricht<textarea class="in" name="text" rows="5" maxlength="3000" placeholder="Zeitraum, Zielgruppe, Region …"></textarea></label>
 				<label class="chk" style="font-size:13.5px" data-unternehmer><input type="checkbox" name="unternehmer" value="1" required>Ich buche als Unternehmer im Sinne von § 14 BGB (gewerblich oder selbstständig beruflich). *</label>
