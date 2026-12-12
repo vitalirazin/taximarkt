@@ -36,11 +36,11 @@ $tm_stats = array_filter( array(
 		<h2 id="fmt-h">Werbeformate und Preise</h2>
 		<?php $tm_hint = tm_price_text( 'hinweis' ); if ( $tm_hint ) : ?><p class="price-hint mt16"><?php echo esc_html( $tm_hint ); ?></p><?php endif; ?>
 		<div style="overflow-x:auto" class="mt16">
-			<table class="prose" style="width:100%;border-collapse:collapse;font-size:15px;min-width:640px">
-				<thead><tr><th style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Format</th><th style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Platzierung</th><th style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Geeignet für</th><th style="text-align:right;padding:10px;border-bottom:2px solid var(--ink)">Preis</th></tr></thead>
+			<table class="prose ptable" style="width:100%;border-collapse:collapse;font-size:15px">
+				<thead><tr><th style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Format</th><th class="c-pl" style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Platzierung</th><th class="c-gf" style="text-align:left;padding:10px;border-bottom:2px solid var(--ink)">Geeignet für</th><th style="text-align:right;padding:10px;border-bottom:2px solid var(--ink)">Preis</th></tr></thead>
 				<tbody>
 					<?php foreach ( $tm_formats as $tm_f ) : ?>
-						<tr><td style="padding:10px;border-bottom:1px solid var(--line);font-weight:600"><?php echo esc_html( $tm_f[1] ); ?></td><td style="padding:10px;border-bottom:1px solid var(--line)"><?php echo esc_html( $tm_f[2] ); ?></td><td style="padding:10px;border-bottom:1px solid var(--line)" class="sec"><?php echo esc_html( $tm_f[3] ); ?></td><td style="padding:10px;border-bottom:1px solid var(--line);text-align:right" class="nums pcell"><b><?php echo esc_html( tm_price( $tm_f[0] ) ); ?></b><?php $tm_reg = tm_price_regular( $tm_f[0] ); if ( $tm_reg ) : ?><small>regulär <s><?php echo esc_html( $tm_reg ); ?></s></small><?php endif; ?></td></tr>
+						<tr><td style="padding:10px;border-bottom:1px solid var(--line);font-weight:600"><?php echo esc_html( $tm_f[1] ); ?><small class="pl-m"><?php echo esc_html( $tm_f[2] ); ?></small></td><td style="padding:10px;border-bottom:1px solid var(--line)" class="c-pl"><?php echo esc_html( $tm_f[2] ); ?></td><td style="padding:10px;border-bottom:1px solid var(--line)" class="sec c-gf"><?php echo esc_html( $tm_f[3] ); ?></td><td style="padding:10px;border-bottom:1px solid var(--line);text-align:right" class="nums pcell"><b><?php echo esc_html( tm_price( $tm_f[0] ) ); ?></b><?php $tm_reg = tm_price_regular( $tm_f[0] ); if ( $tm_reg ) : ?><small>regulär <s><?php echo esc_html( $tm_reg ); ?></s></small><?php endif; ?></td></tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>

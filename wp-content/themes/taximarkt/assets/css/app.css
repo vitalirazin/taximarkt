@@ -359,6 +359,8 @@ details.drop-form>summary::-webkit-details-marker{display:none}
 .pcell b{display:block;font-size:17px;font-weight:600;line-height:1.3}
 .pcell small{display:block;margin-top:2px;font-size:12.5px;color:var(--mut)}
 .pcell s{text-decoration-thickness:1px}
+.ptable .pl-m{display:none}
+@media (max-width:760px){.ptable .c-pl,.ptable .c-gf{display:none}.ptable .pl-m{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:var(--mut);line-height:1.4}.pcell{min-width:0;width:46%}.price-hint{display:block}}
 
 /* Seitennavigation */
 .pager{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:32px}
