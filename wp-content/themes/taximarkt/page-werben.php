@@ -45,7 +45,7 @@ $tm_td = 'padding:10px;border-bottom:1px solid var(--line)';
 							<tr><th colspan="4" class="pgroup">Nur für Unternehmer im Sinne von § 14 BGB · Preise netto zzgl. 19 % USt.</th></tr>
 						<?php endif; ?>
 						<tr>
-							<td style="<?php echo esc_attr( $tm_td ); ?>;font-weight:600"><?php echo esc_html( $tm_f[0] ); ?><small class="pl-m"><?php echo esc_html( $tm_f[1] ); ?></small><?php if ( $tm_is_b2c ) : ?><small class="pfor">Auch für Privatpersonen</small><?php endif; ?></td>
+							<td style="<?php echo esc_attr( $tm_td ); ?>;font-weight:600"><?php echo esc_html( $tm_f[0] ); ?><small class="pl-m"><?php echo esc_html( $tm_f[1] ); ?></small><?php if ( $tm_is_b2c ) : ?><small class="pfor">Auch für Privatpersonen · <a href="<?php echo esc_url( home_url( '/widerrufsbelehrung/' ) ); ?>">Widerrufsrecht</a></small><?php endif; ?></td>
 							<td style="<?php echo esc_attr( $tm_td ); ?>" class="c-pl"><?php echo esc_html( $tm_f[1] ); ?></td>
 							<td style="<?php echo esc_attr( $tm_td ); ?>" class="sec c-gf"><?php echo esc_html( $tm_f[2] ); ?></td>
 							<td style="<?php echo esc_attr( $tm_td ); ?>;text-align:right" class="nums pcell"><b><?php echo tm_price_nobreak( tm_price( $tm_k ) ); // phpcs:ignore ?></b><?php if ( $tm_vat ) : ?><small><?php echo esc_html( trim( $tm_vat ) ); ?></small><?php endif; ?><?php $tm_reg = tm_price_regular( $tm_k ); if ( $tm_reg ) : ?><small>ab 01.07.2027: <?php echo tm_price_nobreak( $tm_reg . $tm_vat ); // phpcs:ignore ?></small><?php endif; ?></td>
@@ -89,6 +89,7 @@ $tm_td = 'padding:10px;border-bottom:1px solid var(--line)';
 					'Welche Dateiformate brauchen Sie?' => 'JPG, PNG oder WebP in der jeweiligen Größe, für hochauflösende Bildschirme gern in doppelter Größe.',
 					'Gibt es Mindestlaufzeiten?' => 'Banner und Premium-Einträge buchen Sie monatsweise, Top-Anzeigen für 30 Tage.',
 					'Wer kann buchen?' => 'Die Top-Anzeige kann jeder buchen, der Preis ist ein Endpreis inkl. 19 % USt. Alle anderen Formate richten sich ausschließlich an Unternehmer im Sinne von § 14 BGB.',
+					'Kann ich eine Buchung widerrufen?' => 'Wenn Sie die Top-Anzeige als Verbraucher buchen, haben Sie ein 14-tägiges Widerrufsrecht – Einzelheiten und Muster-Formular in der Widerrufsbelehrung. Für Unternehmer gilt kein gesetzliches Widerrufsrecht.',
 					'Wird Werbung gekennzeichnet?' => 'Ja. Banner tragen den Hinweis „Werbung“, bezahlte Einträge den Hinweis „Premium“ bzw. „Top“.',
 				);
 				foreach ( $tm_faq as $tm_q => $tm_a ) :

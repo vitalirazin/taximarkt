@@ -215,7 +215,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 			<div class="pick">
 				<?php $tm_pack = $tm_v( 'pack', tm_get( $tm_id, 'top_wish' ) ? 'top' : 'basis' ); ?>
 				<label><input type="radio" name="pack" value="basis"<?php checked( 'top' !== $tm_pack ); ?>><b>Basis – kostenlos</b><small><?php echo (int) TM_DAYS; ?> Tage online, bis <?php echo (int) TM_MAX_IMGS; ?> Bilder</small></label>
-				<label><input type="radio" name="pack" value="top"<?php checked( 'top' === $tm_pack ); ?>><b>Top-Anzeige anfragen</b><small>Oben in der Liste und auf der Startseite<?php echo tm_price( 'top' ) ? ' · ' . esc_html( tm_price( 'top' ) ) : ''; ?>. Wir melden uns mit einem Angebot.</small></label>
+				<label><input type="radio" name="pack" value="top"<?php checked( 'top' === $tm_pack ); ?>><b>Top-Anzeige anfragen</b><small>Oben in der Liste und auf der Startseite<?php echo tm_price( 'top' ) ? ' · ' . esc_html( tm_price( 'top' ) ) : ''; ?> inkl. 19 % USt. Wir melden uns mit einem Angebot. Verbraucher haben ein <a href="<?php echo esc_url( home_url( '/widerrufsbelehrung/' ) ); ?>" target="_blank" rel="noopener">Widerrufsrecht</a>.</small></label>
 			</div>
 		</section>
 

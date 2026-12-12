@@ -57,6 +57,7 @@ $tm_col    = function ( $title, $links ) {
 				array( 'Impressum', tm_url( 'impressum' ) ),
 				array( 'Datenschutz', tm_url( 'datenschutz' ) ),
 				array( 'Nutzungsbedingungen', tm_url( 'nutzung' ) ),
+				array( 'Widerrufsbelehrung', home_url( '/widerrufsbelehrung/' ) ),
 				array( 'Bildnachweis', tm_url( 'bildnachweis' ) ),
 			) );
 		}
