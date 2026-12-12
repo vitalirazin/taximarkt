@@ -106,6 +106,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 		<section class="box stack">
 			<h2 style="font-size:20px">1. Kategorie</h2>
 			<label class="f">Kategorie *<select class="in" name="cat" required data-typ-select data-typs="<?php echo esc_attr( wp_json_encode( $tm_typs ) ); ?>"><?php echo tm_cat_options( $tm_v( 'cat' ), 'id', 'Bitte wählen' ); // phpcs:ignore ?></select></label>
+			<?php echo tm_genehm_note_html( ' data-genehm-note data-cats="' . esc_attr( wp_json_encode( tm_genehm_cat_ids() ) ) . '" hidden' ); // phpcs:ignore ?>
 		</section>
 
 		<section class="box stack">

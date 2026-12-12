@@ -408,3 +408,4 @@ details.drop-form>summary::-webkit-details-marker{display:none}
 h1,h2{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
 .page-title{font-size:38px;line-height:1.15;letter-spacing:-.02em}
 @media (max-width:640px){.page-title{font-size:28px}}
+.genehm-note[hidden]{display:none!important}

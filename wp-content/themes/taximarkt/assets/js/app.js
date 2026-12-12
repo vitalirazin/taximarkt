@@ -229,6 +229,12 @@
 				box.classList.toggle('on', on);
 				$$('input,select,textarea', box).forEach(function (i) { i.disabled = !on; });
 			});
+			var gn = $('[data-genehm-note]');
+			if (gn) {
+				var gc = [];
+				try { gc = JSON.parse(gn.getAttribute('data-cats') || '[]'); } catch (e) { gc = []; }
+				gn.hidden = gc.indexOf(parseInt(typSel.value, 10)) < 0;
+			}
 		};
 		typSel.addEventListener('change', syncTyp);
 		syncTyp();

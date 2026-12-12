@@ -92,8 +92,8 @@ $tm_status = get_post_status( $tm_id );
 
 			<section class="prose"><h2 style="margin-top:0">Beschreibung</h2><?php echo wpautop( wp_kses_post( get_the_content() ) ); // phpcs:ignore ?></section>
 
-			<?php if ( in_array( $tm_typ, array( 'betrieb' ), true ) || ( $tm_cat && 'betriebsanteil-gesucht' === $tm_cat->slug ) ) : ?>
-				<aside class="note" style="display:flex;gap:12px"><?php echo tm_icon( 'info', 20 ); // phpcs:ignore ?><p><strong>Genehmigung nur mit dem Unternehmen.</strong> Taxi-Genehmigungen gehen nur zusammen mit dem Unternehmen oder einem wesentlichen Unternehmensteil über und brauchen die Zustimmung der Genehmigungsbehörde (§ 2 PBefG).</p></aside>
+			<?php if ( tm_is_genehm_listing( $tm_id ) ) : ?>
+				<?php echo tm_genehm_note_html(); // phpcs:ignore ?>
 			<?php elseif ( 'fahrzeug' === $tm_typ ) : ?>
 				<aside class="note" style="display:flex;gap:12px"><?php echo tm_icon( 'info', 20 ); // phpcs:ignore ?><p><strong>Verkauf ohne Genehmigung.</strong> Taxi-Genehmigungen gehen nur mit dem Unternehmen über (§ 2 PBefG). Dafür gibt es die Kategorie „Taxi mit Betriebsanteil“.</p></aside>
 			<?php endif; ?>
