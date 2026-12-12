@@ -180,8 +180,23 @@ function tm_listing_meta_line( $id ) {
  * Nutzt eigene Felder und alte Classified-Listing-Zusatzfelder (über das Label).
  */
 function tm_card_facts( $id ) {
-	if ( ! in_array( tm_listing_typ( $id ), array( 'fahrzeug', 'gesuch' ), true ) ) {
+	if ( ! in_array( tm_listing_typ( $id ), array( 'fahrzeug', 'gesuch', 'betrieb' ), true ) ) {
 		return array();
+	}
+	$cache = wp_cache_get( 'tm_cf_' . $id, 'taximarkt' );
+	if ( is_array( $cache ) ) {
+		return $cache;
+	}
+	// Ältere Anzeigen: Angaben stehen nur im Text („Baujahr: 2023“, „Kilometerstand: 180.000 km“, „TÜV … bis 2028“).
+	$text  = wp_strip_all_tags( str_replace( array( '<br>', '<br />', '</p>', '<li>', '</li>' ), "\n", (string) get_post_field( 'post_content', $id ) ) );
+	$found = array();
+	if ( preg_match( '/(?:TÜV|HU)[^\n]{0,30}?bis\s+(\d{1,2}[\/.]\d{2,4}|\d{4})/iu', $text, $m ) ) {
+		$found[] = array( 'HU', $m[1] );
+	}
+	if ( preg_match_all( '/^[\s\-•*]*(Erstzulassung|Baujahr|EZ|Kilometerstand|Km-Stand|Laufleistung|Antrieb|Kraftstoff|Getriebe|Leistung|HU|TÜV)\s*[:\-–]\s*([^\n]{1,40})$/imu', $text, $mm, PREG_SET_ORDER ) ) {
+		foreach ( $mm as $m ) {
+			$found[] = array( $m[1], trim( $m[2], " \t.;," ) );
+		}
 	}
 	$rules = array(
 		'ez'       => array( '/erstzul|baujahr|^ez\b|zulassung/i', 'EZ %s' ),
@@ -192,7 +207,7 @@ function tm_card_facts( $id ) {
 		'hu'       => array( '/^hu\b|tüv|hauptunters/i', 'HU %s' ),
 	);
 	$out = array();
-	foreach ( tm_listing_facts( $id ) as $f ) {
+	foreach ( array_merge( tm_listing_facts( $id ), $found ) as $f ) {
 		list( $label, $val ) = $f;
 		$val = trim( wp_strip_all_tags( (string) $val ) );
 		if ( '' === $val ) {
@@ -210,7 +225,9 @@ function tm_card_facts( $id ) {
 			break;
 		}
 	}
-	return array_values( array_filter( array_replace( array_fill_keys( array_keys( $rules ), '' ), $out ) ) );
+	$res = array_values( array_filter( array_replace( array_fill_keys( array_keys( $rules ), '' ), $out ) ) );
+	wp_cache_set( 'tm_cf_' . $id, $res, 'taximarkt' );
+	return $res;
 }
 
 /** Anzeigen-Karte (Raster). */
@@ -219,7 +236,7 @@ function tm_card( $id, $lcp = false ) {
 	$typ   = tm_listing_typ( $id );
 	$thumb = tm_listing_thumb_id( $id );
 	$facts = tm_card_facts( $id );
-	$meta  = $facts ? '' : tm_listing_meta_line( $id );
+	$meta  = ( $facts && 'betrieb' !== $typ ) ? '' : tm_listing_meta_line( $id );
 	$img   = $thumb ? wp_get_attachment_image( $thumb, 'tm-card', false, array( 'alt' => '', 'loading' => $lcp ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(max-width:640px) 100vw, 300px' ) ) : tm_icon( tm_typ_icon( $typ ), 30 );
 	ob_start();
 	?>
