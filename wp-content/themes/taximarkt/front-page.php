@@ -13,9 +13,9 @@ $tm_top = get_posts( array(
 	'meta_query'     => array( 'relation' => 'OR', array( 'key' => tm_meta_key( 'top' ), 'value' => '1' ), array( 'key' => tm_meta_key( 'featured' ), 'value' => '1' ) ),
 ) );
 $tm_new = get_posts( array( 'post_type' => TM_PT, 'post_status' => 'publish', 'posts_per_page' => 8, 'fields' => 'ids', 'no_found_rows' => true ) );
-if ( ! $tm_top ) {
-	$tm_top = array_slice( $tm_new, 0, 4 ); // solange es keine Top-Anzeigen gibt: die neuesten
-}
+$tm_top = array_values( array_diff( $tm_top, $tm_new ) ); // keine Dopplung mit „Neueste Anzeigen“
+$tm_ad_top = tm_ad( 'leaderboard' );
+$tm_ad_bb  = tm_ad( 'billboard' );
 $tm_news     = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 5, 'no_found_rows' => true ) );
 $tm_partners = array_slice( array_filter( tm_firmen(), function ( $p ) {
 	return (bool) tm_firma_get( $p->ID, 'premium' );
@@ -29,7 +29,7 @@ $tm_tabs = array(
 );
 $tm_hero = get_theme_mod( 'tm_hero_image' );
 ?>
-<div class="wrap" style="padding-top:16px"><?php echo tm_notices(); // phpcs:ignore ?><?php echo tm_ad( 'leaderboard' ); // phpcs:ignore ?></div>
+<?php $tm_nt = tm_notices(); if ( $tm_nt || $tm_ad_top ) : ?><div class="wrap" style="padding-top:16px"><?php echo $tm_nt . $tm_ad_top; // phpcs:ignore ?></div><?php endif; ?>
 
 <section class="wrap hero">
 	<div class="txt">
@@ -61,8 +61,28 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 	</div>
 </section>
 
-<section class="band"><div class="wrap" style="padding-top:36px;padding-bottom:40px">
-	<div class="sec-h"><h2 style="font-size:22px">Für Unternehmen</h2><p class="sec">Inserieren, Personal finden und sichtbar werden.</p></div>
+<?php if ( $tm_new ) : ?>
+<section class="wrap home-new">
+	<div class="sec-h"><h2>Neueste Anzeigen</h2><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
+	<div class="grid mt16"><?php foreach ( $tm_new as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
+</section>
+<?php endif; ?>
+
+<section class="wrap mt48">
+	<div class="sec-h"><h2>Kategorien</h2><?php echo tm_more( tm_url( 'kategorien' ), 'Alle Kategorien' ); // phpcs:ignore ?></div>
+	<div class="areas mt16">
+		<?php foreach ( tm_grouped_cats() as $tm_aid => $tm_g ) : ?>
+			<div><h3><a href="<?php echo esc_url( 'dienstleister' === $tm_aid ? tm_url( 'dienstl' ) : tm_area_url( $tm_aid ) ); ?>"><?php echo esc_html( $tm_g['area']['name'] ); ?></a></h3><ul>
+				<?php foreach ( $tm_g['terms'] as $tm_t ) : ?>
+					<li><a href="<?php echo esc_url( get_term_link( $tm_t ) ); ?>"><span><?php echo esc_html( $tm_t->name ); ?></span><?php if ( $tm_t->description ) : ?><small><?php echo esc_html( wp_trim_words( $tm_t->description, 6, '…' ) ); ?></small><?php endif; ?></a></li>
+				<?php endforeach; ?>
+			</ul></div>
+		<?php endforeach; ?>
+	</div>
+</section>
+
+<section class="band mt48"><div class="wrap" style="padding-top:32px;padding-bottom:32px">
+	<div class="sec-h"><h2>Für Unternehmen</h2><p class="sec">Inserieren, Personal finden und sichtbar werden.</p></div>
 	<div class="bizgrid mt16">
 		<?php
 		$tm_biz = array(
@@ -79,30 +99,17 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 	</div>
 </div></section>
 
-<section class="wrap mt48">
-	<div class="sec-h"><h2>Bereiche</h2><?php echo tm_more( tm_url( 'kategorien' ), 'Alle Kategorien' ); // phpcs:ignore ?></div>
-	<div class="areas mt24">
-		<?php foreach ( tm_grouped_cats() as $tm_aid => $tm_g ) : ?>
-			<div><h3><a href="<?php echo esc_url( 'dienstleister' === $tm_aid ? tm_url( 'dienstl' ) : tm_area_url( $tm_aid ) ); ?>" style="display:inline;font-size:15px;font-weight:600"><?php echo esc_html( $tm_g['area']['name'] ); ?></a></h3><ul>
-				<?php foreach ( $tm_g['terms'] as $tm_t ) : ?>
-					<li><a href="<?php echo esc_url( get_term_link( $tm_t ) ); ?>"><span><?php echo esc_html( $tm_t->name ); ?></span><?php if ( $tm_t->description ) : ?><small><?php echo esc_html( wp_trim_words( $tm_t->description, 6, '…' ) ); ?></small><?php endif; ?></a></li>
-				<?php endforeach; ?>
-			</ul></div>
-		<?php endforeach; ?>
-	</div>
-</section>
-
 <?php if ( $tm_top ) : ?>
-<section class="wrap mt64">
+<section class="wrap mt48">
 	<div class="sec-h"><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>Top-Anzeigen</h2><span class="muted" style="font-size:13px">Hervorgehobene Anzeigen</span></div><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
 	<div class="grid mt24"><?php foreach ( $tm_top as $tm_id ) { echo tm_card( $tm_id ); } // phpcs:ignore ?></div>
 </section>
 <?php endif; ?>
 
-<div class="wrap mt48"><?php echo tm_ad( 'billboard' ); // phpcs:ignore ?></div>
+<?php if ( $tm_ad_bb ) : ?><div class="wrap mt48"><?php echo $tm_ad_bb; // phpcs:ignore ?></div><?php endif; ?>
 
 <?php if ( $tm_news ) : $tm_f = array_shift( $tm_news ); ?>
-<section class="wrap mt64">
+<section class="wrap mt48">
 	<div class="sec-h"><h2>Branchen-News</h2>
 		<div class="row" style="flex:0 1 auto;gap:16px;align-items:center">
 			<div class="seg" role="group" aria-label="Nach Zielgruppe">
@@ -132,15 +139,8 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 </section>
 <?php endif; ?>
 
-<?php if ( $tm_new ) : ?>
-<section class="wrap mt64">
-	<div class="sec-h"><h2>Neueste Anzeigen</h2><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
-	<ul class="rows mt16"><?php foreach ( array_slice( $tm_new, 0, 6 ) as $tm_id ) { echo tm_row( $tm_id ); } // phpcs:ignore ?></ul>
-</section>
-<?php endif; ?>
-
 <?php if ( $tm_partners ) : ?>
-<section class="wrap mt64">
+<section class="wrap mt48">
 	<div class="sec-h"><h2>Dienstleister mit Taxi-Erfahrung</h2><?php echo tm_more( tm_url( 'dienstl' ), 'Zum Verzeichnis' ); // phpcs:ignore ?></div>
 	<div class="grid mt24"><?php foreach ( $tm_partners as $tm_p ) { echo tm_firma_card( $tm_p ); } // phpcs:ignore ?></div>
 	<p class="muted mt8" style="font-size:12.5px">Premium-Einträge sind bezahlte Platzierungen.</p>

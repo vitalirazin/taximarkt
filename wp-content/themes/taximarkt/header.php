@@ -37,7 +37,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 		<?php if ( has_custom_logo() ) : ?>
 			<?php the_custom_logo(); ?>
 		<?php else : ?>
-			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><i aria-hidden="true"></i><span class="lw">Taximarkt-Deutschland.de</span></a>
+			<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?> – Startseite"><img class="logo-full" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/logo.svg' ); ?>" width="149" height="44" alt="Taximarkt Deutschland"><img class="logo-icon" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/icon.svg' ); ?>" width="40" height="40" alt=""></a>
 		<?php endif; ?>
 		<nav class="hd-nav" aria-label="Hauptnavigation">
 			<details data-mega>
@@ -122,13 +122,13 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 <?php
 $tm_ico = array(
 	array( 'fahrzeuge', 'Fahrzeuge', 'car', tm_area_url( 'fahrzeuge' ) ),
-	array( 'betriebsanteile', 'Betriebs&shy;anteile', 'betrieb', tm_area_url( 'betriebsanteile' ) ),
+	array( 'betriebsanteile', 'Betriebsanteile', 'betrieb', tm_area_url( 'betriebsanteile' ) ),
 	array( 'jobs', 'Jobs', 'job', tm_area_url( 'jobs' ) ),
-	array( 'dienstleister', 'Dienst&shy;leister', 'wrench', tm_url( 'dienstl' ) ),
+	array( 'dienstleister', 'Dienstleister', 'wrench', tm_url( 'dienstl' ) ),
 	array( 'teile', 'Teile', 'gear', tm_area_url( 'teile' ) ),
 );
 if ( $tm_auto ) {
-	$tm_ico[] = array( 'automatisierung', 'Automati&shy;sierung', 'bolt', get_permalink( $tm_auto ) );
+	$tm_ico[] = array( 'automatisierung', 'Automatisierung', 'bolt', get_permalink( $tm_auto ) );
 }
 $tm_ico[] = array( 'news', 'News', 'news', tm_url( 'news' ) );
 $tm_ico[] = array( 'werben', 'Werben', 'mega', tm_url( 'werben' ) );
@@ -144,7 +144,7 @@ $tm_ico[] = array( 'alle', 'Alle', 'grid', tm_url( 'kategorien' ) );
 			|| ( 'werben' === $tm_x[0] && is_page( 'werben' ) )
 			|| ( 'alle' === $tm_x[0] && is_page( 'kategorien' ) );
 		?>
-		<li><a href="<?php echo esc_url( $tm_x[3] ); ?>"<?php echo $tm_on ? ' class="on" aria-current="page"' : ''; ?>><span class="ico"><?php echo tm_icon( $tm_x[2], 24 ); // phpcs:ignore ?></span><span class="lbl"><?php echo $tm_x[1]; // phpcs:ignore -- fester Text mit &shy; ?></span></a></li>
+		<li><a href="<?php echo esc_url( $tm_x[3] ); ?>"<?php echo $tm_on ? ' class="on" aria-current="page"' : ''; ?>><span class="ico"><?php echo tm_icon( $tm_x[2], 24 ); // phpcs:ignore ?></span><span class="lbl"><?php echo $tm_x[1]; // phpcs:ignore -- fester Text ?></span></a></li>
 	<?php endforeach; ?>
 </ul></div></nav>
 <main id="inhalt">

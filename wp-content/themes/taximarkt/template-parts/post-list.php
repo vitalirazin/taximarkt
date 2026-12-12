@@ -38,7 +38,10 @@ $tm_intro = isset( $args['intro'] ) ? $args['intro'] : '';
 				<?php
 				++$tm_i;
 				if ( 6 === $tm_i && is_home() ) {
-					echo '<div style="grid-column:1/-1">' . tm_ad( 'leaderboard' ) . '</div>'; // phpcs:ignore
+					$tm_adh = tm_ad( 'leaderboard' );
+					if ( $tm_adh ) {
+						echo '<div style="grid-column:1/-1">' . $tm_adh . '</div>'; // phpcs:ignore
+					}
 				}
 			endwhile;
 			?>

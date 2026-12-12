@@ -175,12 +175,51 @@ function tm_listing_meta_line( $id ) {
 	return '';
 }
 
+/**
+ * Wichtigste Fahrzeugdaten für die Karte (EZ, km, Antrieb, Getriebe, Leistung, HU).
+ * Nutzt eigene Felder und alte Classified-Listing-Zusatzfelder (über das Label).
+ */
+function tm_card_facts( $id ) {
+	if ( ! in_array( tm_listing_typ( $id ), array( 'fahrzeug', 'gesuch' ), true ) ) {
+		return array();
+	}
+	$rules = array(
+		'ez'       => array( '/erstzul|baujahr|^ez\b|zulassung/i', 'EZ %s' ),
+		'km'       => array( '/kilomet|km-?stand|laufleist|^km\b/i', '%s' ),
+		'antrieb'  => array( '/antrieb|kraftstoff|treibstoff/i', '%s' ),
+		'getriebe' => array( '/getriebe|schaltung/i', '%s' ),
+		'leistung' => array( '/leistung|^ps\b|^kw\b/i', '%s' ),
+		'hu'       => array( '/^hu\b|tüv|hauptunters/i', 'HU %s' ),
+	);
+	$out = array();
+	foreach ( tm_listing_facts( $id ) as $f ) {
+		list( $label, $val ) = $f;
+		$val = trim( wp_strip_all_tags( (string) $val ) );
+		if ( '' === $val ) {
+			continue;
+		}
+		foreach ( $rules as $k => $r ) {
+			if ( isset( $out[ $k ] ) || ! preg_match( $r[0], $label ) ) {
+				continue;
+			}
+			if ( 'km' === $k ) {
+				$num = preg_replace( '/[^\d]/', '', $val );
+				$val = ( '' !== $num && ! preg_match( '/km/i', $val ) ) ? number_format_i18n( (float) $num ) . ' km' : $val;
+			}
+			$out[ $k ] = sprintf( $r[1], $val );
+			break;
+		}
+	}
+	return array_values( array_filter( array_replace( array_fill_keys( array_keys( $rules ), '' ), $out ) ) );
+}
+
 /** Anzeigen-Karte (Raster). */
 function tm_card( $id, $lcp = false ) {
 	$cat   = tm_listing_cat( $id );
 	$typ   = tm_listing_typ( $id );
 	$thumb = tm_listing_thumb_id( $id );
-	$meta  = tm_listing_meta_line( $id );
+	$facts = tm_card_facts( $id );
+	$meta  = $facts ? '' : tm_listing_meta_line( $id );
 	$img   = $thumb ? wp_get_attachment_image( $thumb, 'tm-card', false, array( 'alt' => '', 'loading' => $lcp ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(max-width:640px) 100vw, 300px' ) ) : tm_icon( tm_typ_icon( $typ ), 30 );
 	ob_start();
 	?>
@@ -192,6 +231,7 @@ function tm_card( $id, $lcp = false ) {
 		<div class="bd">
 			<span class="k"><?php echo esc_html( ( $cat ? $cat->name . ' · ' : '' ) . ( 'gewerblich' === tm_seller_type( $id ) ? 'Gewerblich' : 'Privat' ) ); ?></span>
 			<h3><a href="<?php echo esc_url( get_permalink( $id ) ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></h3>
+			<?php if ( $facts ) : ?><ul class="cfacts" aria-label="Fahrzeugdaten"><?php foreach ( $facts as $tm_f ) : ?><li><?php echo esc_html( $tm_f ); ?></li><?php endforeach; ?></ul><?php endif; ?>
 			<?php if ( $meta ) : ?><p class="meta"><?php echo esc_html( $meta ); ?></p><?php endif; ?>
 			<div class="ft"><span class="price"><?php echo esc_html( tm_price_label( $id ) ); ?></span><span class="where"><?php echo esc_html( tm_listing_place( $id ) . ' · ' . tm_rel_date( $id ) ); ?></span></div>
 		</div>
@@ -206,6 +246,7 @@ function tm_row( $id ) {
 	$thumb = tm_listing_thumb_id( $id );
 	return '<li><span class="thumb">' . ( $thumb ? wp_get_attachment_image( $thumb, 'thumbnail', false, array( 'alt' => '', 'loading' => 'lazy' ) ) : tm_icon( tm_typ_icon( tm_listing_typ( $id ) ), 20 ) ) . '</span>'
 		. '<span style="flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:2px"><a class="stretch" href="' . esc_url( get_permalink( $id ) ) . '" style="font-weight:500;text-decoration:none">' . esc_html( get_the_title( $id ) ) . '</a>'
+		. ( tm_card_facts( $id ) ? '<span class="sec" style="font-size:13px">' . esc_html( implode( ' · ', tm_card_facts( $id ) ) ) . '</span>' : '' )
 		. '<span class="muted" style="font-size:13px">' . esc_html( ( $cat ? $cat->name . ' · ' : '' ) . tm_listing_place( $id ) . ' · ' . tm_rel_date( $id ) ) . '</span></span>'
 		. '<span class="nums" style="flex:none;font-weight:600">' . esc_html( tm_price_label( $id ) ) . '</span></li>';
 }
@@ -255,7 +296,7 @@ function tm_firmen( $args = array() ) {
 
 /**
  * Werbefläche. Bild + Link im Customizer (Design → Customizer → Werbeflächen).
- * Ohne Buchung: Platzhalter „Werbefläche buchen“.
+ * Ohne Buchung wird nichts ausgegeben.
  */
 function tm_ad( $fmt ) {
 	$sizes = array( 'leaderboard' => '970 × 90', 'billboard' => '970 × 250', 'rectangle' => '300 × 250', 'sky' => '300 × 600', 'artikel' => '728 × 90' );
@@ -265,12 +306,11 @@ function tm_ad( $fmt ) {
 	$img  = get_theme_mod( 'tm_ad_' . $fmt . '_img' );
 	$link = get_theme_mod( 'tm_ad_' . $fmt . '_url' );
 	$alt  = get_theme_mod( 'tm_ad_' . $fmt . '_alt', 'Werbung' );
-	if ( $img ) {
-		$inner = '<a class="ad-slot has-img ad-' . $fmt . '" href="' . esc_url( $link ? $link : '#' ) . '" rel="sponsored noopener" target="_blank"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"></a>';
-	} else {
-		$inner = '<a class="ad-slot ad-' . $fmt . '" href="' . esc_url( tm_url( 'werben' ) ) . '"><b>Werbefläche ' . esc_html( $sizes[ $fmt ] ) . '</b> Hier erreichen Sie die Taxibranche · Werbefläche buchen</a>';
+	if ( ! $img ) {
+		return ''; // nichts gebucht: Fläche ausblenden (kein Platzhalter)
 	}
-	return '<aside class="ad" aria-label="Werbung"><span>Werbung</span>' . $inner . '</aside>';
+	$inner = '<a class="ad-slot has-img ad-' . $fmt . '" href="' . esc_url( $link ? $link : '#' ) . '" rel="sponsored noopener" target="_blank"><img src="' . esc_url( $img ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy" decoding="async"></a>';
+	return '<aside class="ad ad-wrap-' . esc_attr( $fmt ) . '" aria-label="Werbung"><span>Anzeige</span>' . $inner . '</aside>';
 }
 
 /* ---------------------------------------------------------- Newsletter */
@@ -278,7 +318,7 @@ function tm_ad( $fmt ) {
 function tm_newsletter_box() {
 	ob_start();
 	?>
-	<section class="wrap mt64" aria-labelledby="nl-h">
+	<section class="wrap mt48" aria-labelledby="nl-h">
 		<div class="box" style="background:var(--soft);display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between">
 			<div style="flex:1 1 320px"><h2 id="nl-h" style="font-size:20px">Taxi-Briefing</h2><p class="sec mt8">Der wöchentliche Branchen-Überblick: News, neue Top-Anzeigen und Praxiswissen. Jeden Freitag, kostenlos.</p></div>
 			<form method="post" style="flex:1 1 460px" class="stack">

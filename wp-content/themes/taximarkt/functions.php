@@ -59,6 +59,22 @@ add_action( 'wp_head', function () {
 	}
 }, 1 );
 
+/**
+ * Site-Icon (Favicon, Homescreen) aus dem Theme: Taximarkt-Icon (Kreis).
+ * Ersetzt ein evtl. altes Website-Icon aus Design → Customizer.
+ */
+remove_action( 'wp_head', 'wp_site_icon', 99 );
+add_action( 'wp_head', 'tm_site_icon_links', 99 );
+add_action( 'login_head', 'tm_site_icon_links', 99 );
+function tm_site_icon_links() {
+	$u = get_template_directory_uri() . '/assets/img/';
+	$v = '?v=2';
+	echo '<link rel="icon" href="' . esc_url( $u . 'icon.svg' . $v ) . '" type="image/svg+xml">' . "\n";
+	echo '<link rel="icon" href="' . esc_url( $u . 'icon-192.png' . $v ) . '" sizes="192x192" type="image/png">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $u . 'icon-180.png' . $v ) . '">' . "\n";
+	echo '<link rel="manifest" href="' . esc_url( $u . 'site.webmanifest' . $v ) . '">' . "\n";
+}
+
 /** Body-Klassen ohne Benutzernamen. */
 add_filter( 'body_class', function ( $c ) {
 	return array_filter( $c, function ( $x ) {
