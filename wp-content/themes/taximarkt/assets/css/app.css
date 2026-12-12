@@ -404,3 +404,5 @@ details.drop-form>summary::-webkit-details-marker{display:none}
 .sort-note{margin-top:12px;font-size:13px}
 .sort-note a{color:var(--sec)}
 .rev-note{font-size:13px;line-height:1.5}
+/* Lange Woerter in Ueberschriften auf dem Handy sauber trennen */
+h1,h2{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
