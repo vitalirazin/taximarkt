@@ -47,7 +47,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 	}
 
 	// Preise (Werben / Beratung)
-	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preise für die Seite „Werben“. Je Format: aktueller Preis (z. B. Einführungspreis) und regulärer Preis (wird klein durchgestrichen angezeigt). Preis leer = „auf Anfrage“, regulär leer = keine Streichung.' ) );
+	$c->add_section( 'tm_prices', array( 'title' => 'Preise', 'panel' => 'tm', 'description' => 'Preise für die Seite „Werben“. Je Format: aktueller Preis (Einführungspreis) und späterer Preis (wird klein darunter angezeigt, z. B. „ab 01.07.2027: 19 €“, nicht durchgestrichen). Preis leer = „auf Anfrage“, späterer Preis leer = keine Zusatzzeile.' ) );
 	foreach ( tm_price_text_settings() as $id => $p ) {
 		$c->add_setting( $id, array( 'default' => $p[1], 'sanitize_callback' => 'sanitize_text_field' ) );
 		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices', 'type' => 'textarea' ) );
@@ -57,7 +57,7 @@ add_action( 'customize_register', function ( WP_Customize_Manager $c ) {
 		$c->add_control( $id, array( 'label' => $p[0], 'section' => 'tm_prices' ) );
 		$rid = str_replace( 'tm_p_', 'tm_pr_', $id );
 		$c->add_setting( $rid, array( 'default' => $p[2], 'sanitize_callback' => 'sanitize_text_field' ) );
-		$c->add_control( $rid, array( 'label' => $p[0] . ' – regulär', 'section' => 'tm_prices' ) );
+		$c->add_control( $rid, array( 'label' => $p[0] . ' – Preis ab 01.07.2027', 'section' => 'tm_prices' ) );
 	}
 } );
 
@@ -66,10 +66,11 @@ function tm_price_text_settings() {
 	return array(
 		'tm_p_hinweis' => array( 'Hinweis über der Tabelle', 'Einführungspreise bis 30.06.2027 – wer bis dahin bucht, behält den Preis 12 Monate.' ),
 		'tm_p_rabatt'  => array( 'Rabatte (unter der Tabelle)', 'Rabatte: 10 % ab 6 Monaten, 20 % ab 12 Monaten.' ),
+		'tm_p_spaeter' => array( 'Text vor dem späteren Preis', 'ab 01.07.2027:' ),
 	);
 }
 
-/** Format => [Label, Preis, regulärer Preis]. */
+/** Format => [Label, Einführungspreis, Preis ab 01.07.2027]. */
 function tm_price_settings() {
 	return array(
 		'tm_p_top'         => array( 'Top-Anzeige (30 Tage)', '9 €', '19 €' ),
