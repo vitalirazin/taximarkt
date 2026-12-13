@@ -66,6 +66,8 @@ function tm_lang_list() {
 		'ru'    => 'Русский',
 		'tr'    => 'Türkçe',
 		'fa-AF' => 'دری (Dari)',
+		'ar'    => 'العربية',
+		'es'    => 'Español',
 	);
 }
 
