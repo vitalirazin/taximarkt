@@ -58,30 +58,15 @@ add_action( 'template_redirect', function () {
 
 /* ------------------------------------------------------------ Sprachauswahl */
 
-/** Sprachen der Auswahl (aus den GTranslate-Einstellungen), Muttersprachliche Namen. */
+/** Sprachen der Auswahl in fester Reihenfolge, Muttersprachliche Namen (fa-AF = Dari, Afghanisch-Persisch). */
 function tm_lang_list() {
-	$names = array(
-		'de' => 'Deutsch',
-		'en' => 'English',
-		'ar' => 'العربية',
-		'fa' => 'فارسی',
-		'ru' => 'Русский',
-		'es' => 'Español',
-		'tr' => 'Türkçe',
-		'pl' => 'Polski',
-		'uk' => 'Українська',
-		'fr' => 'Français',
-		'it' => 'Italiano',
+	return array(
+		'de'    => 'Deutsch',
+		'en'    => 'English',
+		'ru'    => 'Русский',
+		'tr'    => 'Türkçe',
+		'fa-AF' => 'دری (Dari)',
 	);
-	$opt   = get_option( 'GTranslate' );
-	$langs = is_array( $opt ) && ! empty( $opt['incl_langs'] ) ? (array) $opt['incl_langs'] : array( 'de', 'en', 'ar', 'fa', 'ru', 'es', 'tr' );
-	$out   = array( 'de' => 'Deutsch' );
-	foreach ( $langs as $l ) {
-		if ( isset( $names[ $l ] ) ) {
-			$out[ $l ] = $names[ $l ];
-		}
-	}
-	return $out;
 }
 
 /**
