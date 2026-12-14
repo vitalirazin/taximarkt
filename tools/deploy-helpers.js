@@ -54,6 +54,32 @@ window.tmScope = async function(from, to){
  }
  return scope && !paths.length ? scope : (scope ? 'all' : paths);
 };
+/* WP Fastest Cache Einstellungen setzen: tmWpfc(base, {wpFastestCacheMinifyCss:false, wpFastestCachePreload_number:'8'}, rulesOrNull) */
+window.tmWpfc = async function(base, set, rules){
+ const adm=base+'/wp-admin/';
+ const html=await (await fetch(adm+'admin.php?page=wpfastestcacheoptions')).text();
+ const d=new DOMParser().parseFromString(html,'text/html');
+ const out={};
+ if (set) {
+  const f=[...d.querySelectorAll('form')].find(x=>x.querySelector('input[name=wpFastestCachePage][value=options]'));
+  if(!f) return 'kein Einstellungsformular';
+  const fd=new FormData(f);
+  for (const [k,v] of Object.entries(set)) {
+   const el=f.querySelector('[name="'+k+'"]');
+   if (el && el.type==='checkbox') { fd.delete(k); if (v) fd.append(k, el.value||'on'); }
+   else { fd.set(k, v); }
+  }
+  const r=await fetch(new URL(f.getAttribute('action')||'',adm).href,{method:'POST',body:fd});
+  out.options=r.status;
+ }
+ if (rules) {
+  const sec=(html.match(/wpfc_save_exclude_pages", "rules" : rules, security: '([^']+)'/)||[])[1];
+  const fd=new URLSearchParams(); fd.append('action','wpfc_save_exclude_pages'); fd.append('security',sec||'');
+  rules.forEach((r,i)=>{ for (const k of ['prefix','content','type']) fd.append('rules['+i+']['+k+']', r[k]); });
+  out.rules=await (await fetch(adm+'admin-ajax.php',{method:'POST',body:fd})).text();
+ }
+ return out;
+};
 window.tmCache = async function(base){
  const adm=base+'/wp-admin/';
  const d=new DOMParser().parseFromString(await (await fetch(adm+'admin.php?page=wpfastestcacheoptions')).text(),'text/html');
