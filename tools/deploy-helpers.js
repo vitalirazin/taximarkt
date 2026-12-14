@@ -49,7 +49,7 @@ window.tmImages = async function(base){
 /* Welche Seiten ein Theme-Deploy ändert (aus den geänderten Dateien zwischen zwei Commits). */
 window.tmScope = async function(from, to){
  const c = await (await fetch('https://api.github.com/repos/vitalirazin/taximarkt/compare/'+from+'...'+to)).json();
- const t = c.files.map(f=>f.filename).filter(f=>f.startsWith('wp-content/themes/taximarkt/')).map(f=>f.slice(27));
+ const t = c.files.map(f=>f.filename).filter(f=>f.startsWith('wp-content/themes/taximarkt/')).map(f=>f.slice('wp-content/themes/taximarkt/'.length));
  if (!t.length) return [];
  const map = {'front-page.php':['/'], 'single-rtcl_listing.php':'listings', 'archive-rtcl_listing.php':['/alle-anzeigen/'], 'tm-ping.php':[], 'inc/diagnose.php':[], 'inc/cache.php':[], 'inc/top.php':[]};
  let paths = [], scope = null;
@@ -87,6 +87,16 @@ window.tmWpfc = async function(base, set, rules){
  }
  return out;
 };
+/* Deploy in einem Schritt: Theme hochladen, nur betroffene Seiten erneuern (löschen + sofort neu laden).
+   tmShip(base, vorherigerCommit, neuerCommit) */
+window.tmShip = async function(base, from, to){
+ const up = await tmDeploy(base, to);
+ if (up !== 'theme ok') return {up};
+ const scope = await tmScope(from, to);
+ const refresh = Array.isArray(scope) ? (scope.length ? await tmRefresh(base, scope) : 'nichts zu erneuern') : await tmRefresh(base, scope);
+ return {up, scope, refresh};
+};
+/* Nur im Notfall: kompletten Cache leeren. */
 window.tmCache = async function(base){
  const adm=base+'/wp-admin/';
  const d=new DOMParser().parseFromString(await (await fetch(adm+'admin.php?page=wpfastestcacheoptions')).text(),'text/html');
