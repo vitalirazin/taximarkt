@@ -66,7 +66,7 @@ function tm_kamp_is_bot( $ua ) {
 	if ( '' === trim( $ua ) ) {
 		return true;
 	}
-	return (bool) preg_match( '/bot|crawl|spider|slurp|preview|fetch|scan|monitor|check|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|headless|phantom|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|discord|slack|skype|viber|twitter|linkedin|pinterest|embedly|quora|vkshare|bitly|google-|apis-google|mediapartners|feedfetcher|yandex|baidu|duckduck|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|chatgpt|claude|anthropic|perplexity|wordpress|wp_fastest_cache|taximarktcachewarm/i', $ua );
+	return (bool) preg_match( '/bot|crawl|spider|slurp|preview|fetch|scan|monitor|check|curl|wget|python|java\/|go-http|okhttp|axios|node-fetch|headless|phantom|lighthouse|pagespeed|facebookexternalhit|facebookcatalog|meta-externalagent|whatsapp|telegram|discord|slack|skype|viber|twitter|linkedin|pinterest|embedly|quora|vkshare|bitly|google-|apis-google|mediapartners|feedfetcher|yandex|baidu|duckduck|semrush|ahrefs|mj12|dotbot|petal|bytespider|gptbot|chatgpt-user|oai-searchbot|claudebot|claude-web|claude-user|claude-searchbot|anthropic-ai|perplexity|wordpress|wp_fastest_cache|taximarktcachewarm/i', $ua );
 }
 
 /** Aufruf zählen (Code + heutiges Datum, ohne personenbezogene Daten). */
