@@ -19,7 +19,10 @@ function tm_cache_dirs() {
 	return array( $base . 'all', $base . 'wpfc-mobile-cache' );
 }
 
-/** Pfad aus einer URL (nur eigene Seite), z. B. „/werben/“. */
+/**
+ * Vollständiger Pfad aus einer URL (nur eigene Seite), z. B. „/werben/“
+ * (bei einer Installation im Unterordner mit Ordner, z. B. „/franklin/werben/“ – so legt WP Fastest Cache auch die Dateien ab).
+ */
 function tm_cache_path( $url ) {
 	$p = wp_parse_url( $url );
 	if ( ! $p || ( isset( $p['host'] ) && wp_parse_url( home_url(), PHP_URL_HOST ) !== $p['host'] ) ) {
@@ -72,7 +75,7 @@ function tm_cache_refresh( array $urls ) {
 			continue;
 		}
 		$del   = tm_cache_delete_path( $path );
-		$res   = tm_cache_warm_url( home_url( $path ) );
+		$res   = tm_cache_warm_url( wp_parse_url( home_url(), PHP_URL_SCHEME ) . '://' . wp_parse_url( home_url(), PHP_URL_HOST ) . $path );
 		$res['deleted'] = $del;
 		$out[] = $res;
 	}
@@ -101,10 +104,9 @@ function tm_cache_all_urls() {
 	foreach ( $ids as $id ) {
 		$urls[] = get_permalink( $id );
 	}
-	$private = array( 'mein-konto', 'anzeige-aufgeben' );
-	$urls    = array_filter( array_unique( $urls ), function ( $u ) use ( $private ) {
+	$urls = array_filter( array_unique( $urls ), function ( $u ) {
 		$p = tm_cache_path( $u );
-		return $p && ! in_array( trim( $p, '/' ), $private, true ) && 0 !== strpos( trim( $p, '/' ), 'mein-konto/' );
+		return $p && false === strpos( $p, '/mein-konto/' ) && false === strpos( $p, '/anzeige-aufgeben/' );
 	} );
 	return array_values( $urls );
 }

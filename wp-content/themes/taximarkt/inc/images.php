@@ -3,7 +3,7 @@
  * Bilder schlank ausliefern:
  * - srcset ohne Riesenbilder (höchstens 1200 px breit), damit Handys mit hoher Pixeldichte
  *   für eine Anzeigenkarte nicht das 2560-px-Original laden.
- * - Fehlende Kartenbilder (tm-card, 480×360) für ältere Uploads als WebP nachrechnen:
+ * - Fehlende Größen (Karte 480×360, Galerie 1200×900, Vorschau 150×150) für ältere Uploads als WebP nachrechnen:
  *   REST tm/v1/images (nur Admins), in Stapeln. Originale bleiben unverändert.
  */
 
@@ -13,45 +13,62 @@ add_filter( 'max_srcset_image_width', function () {
 	return 1200;
 } );
 
-/** Kartenbild (tm-card) als WebP erzeugen, falls es fehlt oder kein WebP ist. true = erzeugt. */
-function tm_image_make_card( $id ) {
+/**
+ * Fehlende Größen als WebP erzeugen: Kartenbild (480×360), Galerie (1200×900) und Vorschaubild (150×150).
+ * Vorhandene WebP-Größen bleiben. Liefert die Namen der erzeugten Größen.
+ */
+function tm_image_make_sizes( $id ) {
 	$meta = wp_get_attachment_metadata( $id );
 	if ( ! is_array( $meta ) || empty( $meta['file'] ) ) {
-		return false;
-	}
-	$card = $meta['sizes']['tm-card'] ?? null;
-	if ( $card && 'image/webp' === ( $card['mime-type'] ?? '' ) ) {
-		return false;
+		return array();
 	}
 	$src = wp_get_original_image_path( $id );
 	$src = $src && file_exists( $src ) ? $src : get_attached_file( $id );
 	if ( ! $src || ! file_exists( $src ) ) {
-		return false;
+		return array();
 	}
-	$ed = wp_get_image_editor( $src );
-	if ( is_wp_error( $ed ) || ! $ed->supports_mime_type( 'image/webp' ) ) {
-		return false;
-	}
-	$ed->set_quality( 78 );
-	$r = $ed->resize( 480, 360, true );
-	if ( is_wp_error( $r ) ) {
-		return false;
-	}
-	$dir  = dirname( get_attached_file( $id ) );
-	$name = pathinfo( $meta['file'], PATHINFO_FILENAME ) . '-480x360-card.webp';
-	$res  = $ed->save( $dir . '/' . $name, 'image/webp' );
-	if ( is_wp_error( $res ) ) {
-		return false;
-	}
-	$meta['sizes']['tm-card'] = array(
-		'file'      => $res['file'],
-		'width'     => $res['width'],
-		'height'    => $res['height'],
-		'mime-type' => 'image/webp',
-		'filesize'  => isset( $res['path'] ) && file_exists( $res['path'] ) ? filesize( $res['path'] ) : 0,
+	$sizes = array(
+		'tm-card'    => array( 480, 360, true ),
+		'tm-gallery' => array( 1200, 900, false ),
+		'thumbnail'  => array( 150, 150, true ),
 	);
-	wp_update_attachment_metadata( $id, $meta );
-	return true;
+	$dir  = dirname( get_attached_file( $id ) );
+	$base = pathinfo( $meta['file'], PATHINFO_FILENAME );
+	$made = array();
+	foreach ( $sizes as $name => $s ) {
+		$have = $meta['sizes'][ $name ] ?? null;
+		if ( $have && 'image/webp' === ( $have['mime-type'] ?? '' ) ) {
+			continue;
+		}
+		// Galerie nur, wenn das Original größer ist (sonst wird das Original selbst gezeigt).
+		if ( 'tm-gallery' === $name && (int) ( $meta['width'] ?? 0 ) <= $s[0] && (int) ( $meta['height'] ?? 0 ) <= $s[1] ) {
+			continue;
+		}
+		$ed = wp_get_image_editor( $src );
+		if ( is_wp_error( $ed ) || ! $ed->supports_mime_type( 'image/webp' ) ) {
+			break;
+		}
+		$ed->set_quality( 'tm-gallery' === $name ? 80 : 78 );
+		if ( is_wp_error( $ed->resize( $s[0], $s[1], $s[2] ) ) ) {
+			continue;
+		}
+		$res = $ed->save( $dir . '/' . $base . '-' . $name . '.webp', 'image/webp' );
+		if ( is_wp_error( $res ) ) {
+			continue;
+		}
+		$meta['sizes'][ $name ] = array(
+			'file'      => $res['file'],
+			'width'     => $res['width'],
+			'height'    => $res['height'],
+			'mime-type' => 'image/webp',
+			'filesize'  => isset( $res['path'] ) && file_exists( $res['path'] ) ? filesize( $res['path'] ) : 0,
+		);
+		$made[] = $name;
+	}
+	if ( $made ) {
+		wp_update_attachment_metadata( $id, $meta );
+	}
+	return $made;
 }
 
 add_action( 'rest_api_init', function () {
@@ -69,8 +86,9 @@ add_action( 'rest_api_init', function () {
 			$size = min( 10, max( 1, (int) ( $req->get_param( 'size' ) ?: 5 ) ) );
 			$made = array();
 			foreach ( array_slice( $ids, $off, $size ) as $id ) {
-				if ( tm_image_make_card( $id ) ) {
-					$made[] = $id;
+				$m = tm_image_make_sizes( $id );
+				if ( $m ) {
+					$made[ $id ] = $m;
 				}
 			}
 			return array(

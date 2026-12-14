@@ -39,6 +39,13 @@ window.tmRefresh = async function(base, what){
  const ms = done.map(d=>d.ms).sort((a,b)=>a-b);
  return {total, ok: done.filter(d=>d.code===200).length, fehler: done.filter(d=>d.code!==200), medianMs: ms[Math.floor(ms.length/2)], maxMs: ms[ms.length-1]};
 };
+/* Fehlende WebP-Bildgrößen nachrechnen (in Stapeln). */
+window.tmImages = async function(base){
+ const nonce = await (await fetch(base+'/wp-admin/admin-ajax.php?action=rest-nonce')).text();
+ let off = 0, made = {}, total = 0;
+ while (off !== null) { const r = await (await fetch(base+'/wp-json/tm/v1/images',{method:'POST',headers:{'Content-Type':'application/json','X-WP-Nonce':nonce},body:JSON.stringify({offset:off,size:5})})).json(); if (r.total === undefined) return r; total = r.total; Object.assign(made, Array.isArray(r.made) ? {} : r.made); off = r.next; }
+ return {total, made};
+};
 /* Welche Seiten ein Theme-Deploy ändert (aus den geänderten Dateien zwischen zwei Commits). */
 window.tmScope = async function(from, to){
  const c = await (await fetch('https://api.github.com/repos/vitalirazin/taximarkt/compare/'+from+'...'+to)).json();
