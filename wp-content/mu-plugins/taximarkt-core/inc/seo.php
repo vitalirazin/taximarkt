@@ -287,6 +287,28 @@ add_filter( 'wp_sitemaps_post_types', function ( $types ) {
 	return $types;
 } );
 
+/**
+ * Kategorien in der Sitemap: WordPress nimmt nur Kategorien mit Anzeigen auf.
+ * Neue Kategorien aus TM_SITEMAP_NEW_CATS stehen schon vorher drin (die Seite hat Bereichstext und Filter).
+ */
+const TM_SITEMAP_NEW_CATS = array( 'pkw' );
+add_filter( 'wp_sitemaps_taxonomies_query_args', function ( $args, $taxonomy ) {
+	if ( TM_TAX_CAT !== $taxonomy ) {
+		return $args;
+	}
+	$empty = get_terms( array( 'taxonomy' => TM_TAX_CAT, 'hide_empty' => false, 'fields' => 'id=>slug' ) );
+	$skip  = array();
+	foreach ( is_wp_error( $empty ) ? array() : $empty as $id => $slug ) {
+		$t = get_term( $id, TM_TAX_CAT );
+		if ( $t && ! is_wp_error( $t ) && 0 === (int) $t->count && ! in_array( $slug, TM_SITEMAP_NEW_CATS, true ) ) {
+			$skip[] = (int) $id;
+		}
+	}
+	$args['hide_empty'] = false;
+	$args['exclude']    = array_merge( (array) ( $args['exclude'] ?? array() ), $skip );
+	return $args;
+}, 10, 2 );
+
 /** Private Seiten (Konto, Aufgeben) aus der Sitemap. */
 add_filter( 'wp_sitemaps_posts_query_args', function ( $args, $post_type ) {
 	if ( 'page' === $post_type ) {

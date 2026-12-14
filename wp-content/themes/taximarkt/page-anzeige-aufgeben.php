@@ -72,7 +72,8 @@ if ( ! is_wp_error( $tm_terms ) ) {
 		while ( $tm_top->parent && isset( $tm_by_id[ $tm_top->parent ] ) ) {
 			$tm_top = $tm_by_id[ $tm_top->parent ];
 		}
-		$tm_typs[ $tm_t->term_id ] = tm_cat_meta( $tm_top->slug )['typ'];
+		// PKW (kein Taxi): Fahrzeugfelder ohne Taxi-Ausstattung.
+		$tm_typs[ $tm_t->term_id ] = 'pkw' === $tm_top->slug ? 'pkw' : tm_cat_meta( $tm_top->slug )['typ'];
 	}
 }
 
@@ -121,7 +122,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 				</select></label>
 			</div>
 
-			<div class="stack" data-typ-fields="fahrzeug">
+			<div class="stack" data-typ-fields="fahrzeug pkw">
 				<div class="row">
 					<?php echo $tm_field( 'ez', 'Erstzulassung', 'placeholder="MM/JJJJ"' ); // phpcs:ignore ?>
 					<?php echo $tm_field( 'km', 'Kilometerstand', 'inputmode="numeric"' ); // phpcs:ignore ?>
@@ -138,7 +139,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 					<?php echo $tm_field( 'farbe', 'Farbe', 'placeholder="z. B. Hellelfenbein RAL 1015"' ); // phpcs:ignore ?>
 					<?php echo $tm_field( 'hu', 'HU bis', 'placeholder="MM/JJJJ"' ); // phpcs:ignore ?>
 				</div>
-				<label class="f">Taxi-Ausstattung<textarea class="in" name="f_equip" rows="4" placeholder="Taxameter&#10;Dachzeichen&#10;Funk / Vermittlungs-App"><?php echo esc_textarea( $tm_v( 'f_equip' ) ); ?></textarea><small>Eine Ausstattung je Zeile.</small></label>
+				<div class="stack" data-typ-fields="fahrzeug"><label class="f">Taxi-Ausstattung<textarea class="in" name="f_equip" rows="4" placeholder="Taxameter&#10;Dachzeichen&#10;Funk / Vermittlungs-App"><?php echo esc_textarea( $tm_v( 'f_equip' ) ); ?></textarea><small>Eine Ausstattung je Zeile.</small></label></div>
 			</div>
 
 			<div class="stack" data-typ-fields="gesuch">

@@ -91,8 +91,9 @@ function tm_areas() {
 	return apply_filters( 'tm_areas', array(
 		'fahrzeuge'       => array(
 			'name' => 'Fahrzeuge', 'icon' => 'car',
-			'text' => 'Taxis und Großraumfahrzeuge kaufen und verkaufen.',
-			'cats' => array( 'taxi-verkaufen' => 'fahrzeug', 'taxi-kaufen' => 'gesuch' ),
+			'text' => 'Taxis, Großraumfahrzeuge und PKW kaufen und verkaufen.',
+			// pkw: normale Autos (kein Taxi) – gleiche Felder wie Fahrzeuge, im Formular ohne Taxi-Ausstattung.
+			'cats' => array( 'taxi-verkaufen' => 'fahrzeug', 'taxi-kaufen' => 'gesuch', 'pkw' => 'fahrzeug' ),
 		),
 		'betriebsanteile' => array(
 			'name' => 'Betriebsanteile', 'icon' => 'betrieb',
