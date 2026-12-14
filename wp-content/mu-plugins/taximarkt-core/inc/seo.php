@@ -296,16 +296,17 @@ add_filter( 'wp_sitemaps_taxonomies_query_args', function ( $args, $taxonomy ) {
 	if ( TM_TAX_CAT !== $taxonomy ) {
 		return $args;
 	}
-	$empty = get_terms( array( 'taxonomy' => TM_TAX_CAT, 'hide_empty' => false, 'fields' => 'id=>slug' ) );
-	$skip  = array();
-	foreach ( is_wp_error( $empty ) ? array() : $empty as $id => $slug ) {
-		$t = get_term( $id, TM_TAX_CAT );
-		if ( $t && ! is_wp_error( $t ) && 0 === (int) $t->count && ! in_array( $slug, TM_SITEMAP_NEW_CATS, true ) ) {
-			$skip[] = (int) $id;
+	$terms = get_terms( array( 'taxonomy' => TM_TAX_CAT, 'hide_empty' => false ) );
+	$keep  = array();
+	foreach ( is_wp_error( $terms ) ? array() : $terms as $t ) {
+		if ( (int) $t->count > 0 || in_array( $t->slug, TM_SITEMAP_NEW_CATS, true ) ) {
+			$keep[] = (int) $t->term_id;
 		}
 	}
-	$args['hide_empty'] = false;
-	$args['exclude']    = array_merge( (array) ( $args['exclude'] ?? array() ), $skip );
+	if ( $keep ) {
+		$args['hide_empty'] = false;
+		$args['include']    = $keep;
+	}
 	return $args;
 }, 10, 2 );
 
