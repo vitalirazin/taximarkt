@@ -64,7 +64,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 <?php if ( $tm_new ) : ?>
 <section class="wrap home-new">
 	<div class="sec-h"><h2>Neueste Anzeigen</h2><?php echo tm_more( tm_url( 'anzeigen' ), 'Alle Anzeigen' ); // phpcs:ignore ?></div>
-	<div class="grid mt16"><?php foreach ( array_values( $tm_new ) as $tm_i => $tm_id ) { echo tm_card( $tm_id, 0 === $tm_i ); /* erstes Bild = LCP auf dem Handy */ } // phpcs:ignore ?></div>
+	<div class="grid mt16"><?php $tm_lcp = true; foreach ( $tm_new as $tm_id ) { $tm_hat = (bool) tm_listing_thumb_id( $tm_id ); echo tm_card( $tm_id, $tm_lcp && $tm_hat ); $tm_lcp = $tm_lcp && ! $tm_hat; /* erstes Anzeigenbild = LCP auf dem Handy */ } // phpcs:ignore ?></div>
 	<?php echo tm_sort_note(); // phpcs:ignore ?>
 </section>
 <?php endif; ?>
