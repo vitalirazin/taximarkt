@@ -13,6 +13,40 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Sitemaps (wp-sitemap*.xml/.xsl) nicht cachen: Sie sollen neue Anzeigen und Kategorien sofort zeigen.
+ * DONOTCACHEPAGE beachtet WP Fastest Cache; der Header dient nur zur Kontrolle.
+ */
+add_action( 'init', function () {
+	$path = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ); // phpcs:ignore
+	if ( preg_match( '#/wp-sitemap[^/]*\.(xml|xsl)/?$#', $path ) ) {
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		header( 'X-TM-Cache: sitemap-no-cache' );
+	}
+}, 0 );
+
+/** Einmalig: bereits gespeicherte Sitemap-Kopien aus dem Cache löschen. */
+add_action( 'admin_init', function () {
+	if ( get_option( 'tm_cache_sitemaps_cleared' ) ) {
+		return;
+	}
+	$n = 0;
+	foreach ( tm_cache_dirs() as $dir ) {
+		foreach ( (array) glob( $dir . '/wp-sitemap*', GLOB_ONLYDIR ) as $d ) {
+			foreach ( (array) glob( $d . '/*' ) as $f ) {
+				if ( is_file( $f ) ) {
+					@unlink( $f ); // phpcs:ignore
+				}
+			}
+			@rmdir( $d ); // phpcs:ignore
+			$n++;
+		}
+	}
+	update_option( 'tm_cache_sitemaps_cleared', gmdate( 'c' ) . ' (' . $n . ')', false );
+} );
+
 /** Verzeichnisse, in denen WP Fastest Cache Seiten ablegt. */
 function tm_cache_dirs() {
 	$base = WP_CONTENT_DIR . '/cache/';
