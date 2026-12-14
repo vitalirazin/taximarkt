@@ -3,7 +3,7 @@
  * Bilder schlank ausliefern:
  * - srcset ohne Riesenbilder (höchstens 1200 px breit), damit Handys mit hoher Pixeldichte
  *   für eine Anzeigenkarte nicht das 2560-px-Original laden.
- * - Fehlende Größen (Karte 480×360, Galerie 1200×900, Vorschau 150×150) für ältere Uploads als WebP nachrechnen:
+ * - Fehlende Größen (Karte 480×360 und 720×540, Galerie 1200×900, Vorschau 150×150, Hero 480/720 px) als WebP nachrechnen:
  *   REST tm/v1/images (nur Admins), in Stapeln. Originale bleiben unverändert.
  */
 
@@ -13,11 +13,35 @@ add_filter( 'max_srcset_image_width', function () {
 	return 1200;
 } );
 
+/** Größere Kartenvariante (720×540) für Handys mit hoher Pixeldichte – statt des 1200-px-Galeriebilds. */
+add_action( 'after_setup_theme', function () {
+	add_image_size( 'tm-card-l', 720, 540, true );
+}, 20 );
+
+/** WebP-Qualität 75 (kaum sichtbarer Unterschied, deutlich kleinere Dateien). */
+add_filter( 'wp_editor_set_quality', function ( $q, $mime ) {
+	return 'image/webp' === $mime ? 75 : $q;
+}, 10, 2 );
+
+/** Bildgrößen, die für alte Uploads nachgerechnet werden. */
+const TM_IMG_SIZES = array(
+	'tm-card'    => array( 480, 360, true ),
+	'tm-card-l'  => array( 720, 540, true ),
+	'tm-gallery' => array( 1200, 900, false ),
+	'thumbnail'  => array( 150, 150, true ),
+);
+
+/** Zusätzliche Größen nur für das Hero-Bild der Startseite (Seitenverhältnis bleibt). */
+const TM_HERO_IMG_SIZES = array(
+	'tm-hero-480' => array( 480, null, false ),
+	'tm-hero-720' => array( 720, null, false ),
+);
+
 /**
- * Fehlende Größen als WebP erzeugen: Kartenbild (480×360), Galerie (1200×900) und Vorschaubild (150×150).
+ * Fehlende Größen als WebP (Qualität 75) erzeugen.
  * Vorhandene WebP-Größen bleiben. Liefert die Namen der erzeugten Größen.
  */
-function tm_image_make_sizes( $id ) {
+function tm_image_make_sizes( $id, $sizes = TM_IMG_SIZES ) {
 	$meta = wp_get_attachment_metadata( $id );
 	if ( ! is_array( $meta ) || empty( $meta['file'] ) ) {
 		return array();
@@ -27,11 +51,6 @@ function tm_image_make_sizes( $id ) {
 	if ( ! $src || ! file_exists( $src ) ) {
 		return array();
 	}
-	$sizes = array(
-		'tm-card'    => array( 480, 360, true ),
-		'tm-gallery' => array( 1200, 900, false ),
-		'thumbnail'  => array( 150, 150, true ),
-	);
 	$dir  = dirname( get_attached_file( $id ) );
 	$base = pathinfo( $meta['file'], PATHINFO_FILENAME );
 	$made = array();
@@ -40,15 +59,15 @@ function tm_image_make_sizes( $id ) {
 		if ( $have && 'image/webp' === ( $have['mime-type'] ?? '' ) ) {
 			continue;
 		}
-		// Galerie nur, wenn das Original größer ist (sonst wird das Original selbst gezeigt).
-		if ( 'tm-gallery' === $name && (int) ( $meta['width'] ?? 0 ) <= $s[0] && (int) ( $meta['height'] ?? 0 ) <= $s[1] ) {
+		// Nur verkleinern, nie vergrößern (sonst wird das Original selbst gezeigt).
+		if ( (int) ( $meta['width'] ?? 0 ) <= $s[0] && ( null === $s[1] || (int) ( $meta['height'] ?? 0 ) <= $s[1] ) ) {
 			continue;
 		}
 		$ed = wp_get_image_editor( $src );
 		if ( is_wp_error( $ed ) || ! $ed->supports_mime_type( 'image/webp' ) ) {
 			break;
 		}
-		$ed->set_quality( 'tm-gallery' === $name ? 80 : 78 );
+		$ed->set_quality( 75 );
 		if ( is_wp_error( $ed->resize( $s[0], $s[1], $s[2] ) ) ) {
 			continue;
 		}
@@ -85,6 +104,13 @@ add_action( 'rest_api_init', function () {
 			$off  = max( 0, (int) $req->get_param( 'offset' ) );
 			$size = min( 10, max( 1, (int) ( $req->get_param( 'size' ) ?: 5 ) ) );
 			$made = array();
+			$hero = 0 === $off ? attachment_url_to_postid( (string) get_theme_mod( 'tm_hero_image' ) ) : 0;
+			if ( $hero ) {
+				$m = tm_image_make_sizes( $hero, TM_HERO_IMG_SIZES );
+				if ( $m ) {
+					$made[ 'hero-' . $hero ] = $m;
+				}
+			}
 			foreach ( array_slice( $ids, $off, $size ) as $id ) {
 				$m = tm_image_make_sizes( $id );
 				if ( $m ) {

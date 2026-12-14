@@ -193,6 +193,7 @@
 	});
 
 	/* ---------- Aufrufe zählen (1× je Anzeige und Tag) ---------- */
+	TMC.view = parseInt(TMC.view, 10) || 0; // wp_localize_script liefert Text ("0" wäre sonst wahr)
 	if (TMC.view && window.fetch) {
 		var day = new Date().toISOString().slice(0, 10);
 		var seen = store.get('tm_seen', {});

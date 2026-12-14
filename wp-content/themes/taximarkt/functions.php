@@ -41,7 +41,9 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	$dir = get_template_directory();
 	$uri = get_template_directory_uri();
-	wp_enqueue_style( 'taximarkt', $uri . '/assets/css/app.css', array(), TM_THEME_VERSION . '.' . filemtime( $dir . '/assets/css/app.css' ) );
+	wp_register_style( 'taximarkt', false, array(), TM_THEME_VERSION ); // phpcs:ignore
+	wp_enqueue_style( 'taximarkt' );
+	wp_add_inline_style( 'taximarkt', tm_inline_css() );
 	wp_enqueue_script( 'taximarkt', $uri . '/assets/js/app.js', array(), TM_THEME_VERSION . '.' . filemtime( $dir . '/assets/js/app.js' ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_localize_script( 'taximarkt', 'TM', array(
 		'rest'     => esc_url_raw( rest_url( 'tm/v1/' ) ),
@@ -55,15 +57,67 @@ add_action( 'wp_enqueue_scripts', function () {
 	}
 } );
 
-/** Das Hero-Bild der Startseite früh laden (LCP). */
+/** Das Hero-Bild der Startseite früh laden (LCP) – mit denselben Größen wie das <img>, damit der Browser nur eine Datei lädt. */
 add_action( 'wp_head', function () {
 	if ( is_front_page() ) {
 		$img = get_theme_mod( 'tm_hero_image' );
 		if ( $img ) {
-			echo '<link rel="preload" as="image" href="' . esc_url( $img ) . '" fetchpriority="high">' . "\n";
+			$set = tm_hero_srcset( $img );
+			echo '<link rel="preload" as="image" href="' . esc_url( $img ) . '"'
+				. ( $set ? ' imagesrcset="' . esc_attr( $set ) . '" imagesizes="' . esc_attr( TM_HERO_SIZES ) . '"' : '' )
+				. ' fetchpriority="high">' . "\n";
 		}
 	}
 }, 1 );
+
+/** Angezeigte Breite des Hero-Bilds: Handy volle Breite, sonst höchstens 400 px (siehe .hero .pic in app.css). */
+const TM_HERO_SIZES = '(max-width:640px) 100vw, 400px';
+
+/** srcset des Hero-Bilds (falls es ein Bild aus der Mediathek ist und kleinere Größen hat). */
+function tm_hero_srcset( $url ) {
+	$id = attachment_url_to_postid( $url );
+	if ( ! $id ) {
+		return '';
+	}
+	$meta = wp_get_attachment_metadata( $id );
+	$set  = array();
+	foreach ( (array) ( $meta['sizes'] ?? array() ) as $name => $s ) {
+		if ( 0 === strpos( $name, 'tm-hero-' ) ) {
+			$set[ (int) $s['width'] ] = dirname( $url ) . '/' . $s['file'] . ' ' . (int) $s['width'] . 'w';
+		}
+	}
+	if ( ! $set ) {
+		return '';
+	}
+	$set[ (int) $meta['width'] ] = $url . ' ' . (int) $meta['width'] . 'w';
+	ksort( $set );
+	return implode( ', ', $set );
+}
+
+/** Hero-Bild (LCP): sofort laden, hohe Priorität, passende Größe je Bildschirm. */
+function tm_hero_img( $url, $alt ) {
+	$set = tm_hero_srcset( $url );
+	return '<img src="' . esc_url( $url ) . '"'
+		. ( $set ? ' srcset="' . esc_attr( $set ) . '" sizes="' . esc_attr( TM_HERO_SIZES ) . '"' : '' )
+		. ' alt="' . esc_attr( $alt ) . '" fetchpriority="high" loading="eager" decoding="async" width="900" height="1000">';
+}
+
+/**
+ * CSS direkt im HTML statt als blockierende Datei (spart eine Anfrage vor dem ersten Bild;
+ * kein Flackern, da alles Nötige sofort da ist). Das CSS ist klein (~7 KB komprimiert).
+ */
+function tm_inline_css() {
+	$file = get_template_directory() . '/assets/css/app.css';
+	$key  = 'tm_css_' . filemtime( $file );
+	$css  = get_transient( $key );
+	if ( false === $css ) {
+		$css = (string) file_get_contents( $file ); // phpcs:ignore
+		$css = preg_replace( '#/\*.*?\*/#s', '', $css );
+		$css = trim( preg_replace( '/\s*\n\s*/', ' ', $css ) );
+		set_transient( $key, $css, WEEK_IN_SECONDS );
+	}
+	return $css;
+}
 
 /**
  * Site-Icon (Favicon, Homescreen) aus dem Theme: Taximarkt-Icon (Kreis).

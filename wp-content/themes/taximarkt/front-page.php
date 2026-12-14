@@ -56,7 +56,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 	</div>
 	<div class="pic">
 		<?php if ( $tm_hero ) : ?>
-			<img src="<?php echo esc_url( $tm_hero ); ?>" alt="<?php echo esc_attr( get_theme_mod( 'tm_hero_alt', '' ) ); ?>" fetchpriority="high" decoding="async" width="900" height="1000">
+			<?php echo tm_hero_img( $tm_hero, get_theme_mod( 'tm_hero_alt', '' ) ); // phpcs:ignore ?>
 		<?php endif; ?>
 	</div>
 </section>
