@@ -3,7 +3,7 @@
  * Bilder schlank ausliefern:
  * - srcset ohne Riesenbilder (höchstens 1200 px breit), damit Handys mit hoher Pixeldichte
  *   für eine Anzeigenkarte nicht das 2560-px-Original laden.
- * - Fehlende Größen (Karte 480×360 und 720×540, Galerie 1200×900, Vorschau 150×150, Hero 480/720 px) als WebP nachrechnen:
+ * - Fehlende Größen (Karte 480×360 und 720×540, Galerie 1200×900, Vorschau 150×150, Hero 480/800 px) als WebP nachrechnen:
  *   REST tm/v1/images (nur Admins), in Stapeln. Originale bleiben unverändert.
  */
 
@@ -34,7 +34,7 @@ const TM_IMG_SIZES = array(
 /** Zusätzliche Größen nur für das Hero-Bild der Startseite (Seitenverhältnis bleibt). */
 const TM_HERO_IMG_SIZES = array(
 	'tm-hero-480' => array( 480, null, false ),
-	'tm-hero-720' => array( 720, null, false ),
+	'tm-hero-800' => array( 800, null, false ), // Handys: 412 px × 1,75 bzw. 375 px × 2
 );
 
 /**
