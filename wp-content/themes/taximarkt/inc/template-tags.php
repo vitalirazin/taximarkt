@@ -237,7 +237,7 @@ function tm_card( $id, $lcp = false ) {
 	$thumb = tm_listing_thumb_id( $id );
 	$facts = tm_card_facts( $id );
 	$meta  = ( $facts && 'betrieb' !== $typ ) ? '' : tm_listing_meta_line( $id );
-	$img   = $thumb ? wp_get_attachment_image( $thumb, 'tm-card', false, array( 'alt' => '', 'loading' => $lcp ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(max-width:640px) 100vw, 300px' ) ) : tm_icon( tm_typ_icon( $typ ), 30 );
+	$img   = $thumb ? wp_get_attachment_image( $thumb, 'tm-card', false, array_merge( array( 'alt' => '', 'loading' => $lcp ? 'eager' : 'lazy', 'decoding' => 'async', 'sizes' => '(max-width:640px) 100vw, 300px' ), $lcp ? array( 'fetchpriority' => 'high' ) : array() ) ) : tm_icon( tm_typ_icon( $typ ), 30 );
 	ob_start();
 	?>
 	<article class="card">
