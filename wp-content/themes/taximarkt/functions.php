@@ -22,6 +22,7 @@ require_once __DIR__ . '/inc/shortcodes.php';
 require_once __DIR__ . '/inc/legal.php';
 require_once __DIR__ . '/inc/top.php';
 require_once __DIR__ . '/inc/genehmigung.php';
+require_once __DIR__ . '/inc/diagnose.php';
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
