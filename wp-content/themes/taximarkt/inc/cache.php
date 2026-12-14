@@ -15,7 +15,8 @@ defined( 'ABSPATH' ) || exit;
 
 /**
  * Sitemaps (wp-sitemap*.xml/.xsl) nicht cachen: Sie sollen neue Anzeigen und Kategorien sofort zeigen.
- * DONOTCACHEPAGE beachtet WP Fastest Cache; der Header dient nur zur Kontrolle.
+ * Wirksam ist die Ausnahme „startwith wp-sitemap“ in WP Fastest Cache (seit 14.12.2026 gesetzt) –
+ * DONOTCACHEPAGE allein beachtet WPFC bei XML nicht. Der Header zeigt: Antwort kam von PHP, nicht aus dem Cache.
  */
 add_action( 'init', function () {
 	$path = (string) wp_parse_url( $_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH ); // phpcs:ignore
