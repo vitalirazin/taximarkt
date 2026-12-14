@@ -170,7 +170,8 @@ function tm_kamp_page() {
 			<div class="notice notice-error"><p>Ungültiger Code. Erlaubt: a–z, 0–9 und Bindestrich (nicht am Anfang oder Ende), höchstens 40 Zeichen.</p></div>
 		<?php endif; ?>
 
-		<table class="widefat striped" style="max-width:1100px;margin-top:16px">
+		<div style="overflow-x:auto;margin-top:16px">
+		<table class="widefat striped" style="max-width:1200px;min-width:980px">
 			<thead><tr><th>Code</th><th style="text-align:right">heute</th><th style="text-align:right">7 Tage</th><th style="text-align:right">30 Tage</th><th style="text-align:right">gesamt</th><th>Link</th><th>QR-Code</th><th>Zähler</th></tr></thead>
 			<tbody>
 			<?php
@@ -192,8 +193,8 @@ function tm_kamp_page() {
 					<?php foreach ( $v as $n ) : ?>
 						<td style="text-align:right;font-variant-numeric:tabular-nums"><?php echo esc_html( number_format_i18n( $n ) ); ?></td>
 					<?php endforeach; ?>
-					<td>
-						<input type="text" readonly value="<?php echo esc_attr( $url ); ?>" style="width:330px" onclick="this.select()">
+					<td style="white-space:nowrap">
+						<input type="text" readonly value="<?php echo esc_attr( $url ); ?>" style="width:290px" onclick="this.select()">
 						<button type="button" class="button tm-kamp-copy" data-url="<?php echo esc_attr( $url ); ?>">Kopieren</button>
 					</td>
 					<td><button type="button" class="button tm-kamp-qr" data-url="<?php echo esc_attr( $url ); ?>" data-code="<?php echo esc_attr( $code ); ?>">QR als PNG</button></td>
@@ -214,6 +215,7 @@ function tm_kamp_page() {
 				<?php endforeach; ?>
 				<th colspan="3"></th></tr></tfoot>
 		</table>
+		</div>
 
 		<h2 style="margin-top:28px">Neuen Code anlegen</h2>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
