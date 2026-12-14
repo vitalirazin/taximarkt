@@ -130,6 +130,22 @@ add_action( 'admin_post_tm_kamp_add', function () {
 	exit;
 } );
 
+/** Zähler eines Codes zurücksetzen (alle Tage löschen). Der Code selbst bleibt. */
+add_action( 'admin_post_tm_kamp_reset', function () {
+	$code = sanitize_title( wp_unslash( $_POST['code'] ?? '' ) ); // phpcs:ignore
+	if ( ! current_user_can( 'manage_options' ) || ! $code || ! check_admin_referer( 'tm_kamp_reset_' . $code ) ) {
+		wp_die( 'Keine Berechtigung.' );
+	}
+	$msg = 'bad';
+	if ( isset( tm_kamp_codes()[ $code ] ) ) {
+		global $wpdb;
+		$wpdb->delete( tm_kamp_table(), array( 'code' => $code ), array( '%s' ) );
+		$msg = 'reset';
+	}
+	wp_safe_redirect( add_query_arg( array( 'page' => 'tm-kampagnen', 'msg' => $msg, 'code' => rawurlencode( $code ) ), admin_url( 'index.php' ) ) );
+	exit;
+} );
+
 function tm_kamp_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -146,6 +162,8 @@ function tm_kamp_page() {
 		<p>Jede Werbung bekommt einen eigenen Link. Wer ihn aufruft, landet auf der Startseite; gezählt wird nur Code + Tag (keine IP, keine Cookies). Bots und Link-Vorschauen (z. B. WhatsApp) werden nicht gezählt.</p>
 		<?php if ( 'added' === $msg ) : ?>
 			<div class="notice notice-success"><p>Code <strong><?php echo esc_html( $mcode ); ?></strong> angelegt.</p></div>
+		<?php elseif ( 'reset' === $msg ) : ?>
+			<div class="notice notice-success"><p>Zähler für <strong><?php echo esc_html( $mcode ); ?></strong> auf 0 gesetzt.</p></div>
 		<?php elseif ( 'exists' === $msg ) : ?>
 			<div class="notice notice-warning"><p>Den Code <strong><?php echo esc_html( $mcode ); ?></strong> gibt es schon.</p></div>
 		<?php elseif ( 'bad' === $msg ) : ?>
@@ -153,7 +171,7 @@ function tm_kamp_page() {
 		<?php endif; ?>
 
 		<table class="widefat striped" style="max-width:1100px;margin-top:16px">
-			<thead><tr><th>Code</th><th style="text-align:right">heute</th><th style="text-align:right">7 Tage</th><th style="text-align:right">30 Tage</th><th style="text-align:right">gesamt</th><th>Link</th><th>QR-Code</th></tr></thead>
+			<thead><tr><th>Code</th><th style="text-align:right">heute</th><th style="text-align:right">7 Tage</th><th style="text-align:right">30 Tage</th><th style="text-align:right">gesamt</th><th>Link</th><th>QR-Code</th><th>Zähler</th></tr></thead>
 			<tbody>
 			<?php
 			foreach ( $codes as $code => $created ) :
@@ -179,6 +197,14 @@ function tm_kamp_page() {
 						<button type="button" class="button tm-kamp-copy" data-url="<?php echo esc_attr( $url ); ?>">Kopieren</button>
 					</td>
 					<td><button type="button" class="button tm-kamp-qr" data-url="<?php echo esc_attr( $url ); ?>" data-code="<?php echo esc_attr( $code ); ?>">QR als PNG</button></td>
+					<td>
+						<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" class="tm-kamp-reset" data-code="<?php echo esc_attr( $code ); ?>" data-total="<?php echo (int) $v['gesamt']; ?>">
+							<input type="hidden" name="action" value="tm_kamp_reset">
+							<input type="hidden" name="code" value="<?php echo esc_attr( $code ); ?>">
+							<?php wp_nonce_field( 'tm_kamp_reset_' . $code ); ?>
+							<button class="button button-link-delete"<?php disabled( 0, $v['gesamt'] ); ?>>Zähler zurücksetzen</button>
+						</form>
+					</td>
 				</tr>
 			<?php endforeach; ?>
 			</tbody>
@@ -186,7 +212,7 @@ function tm_kamp_page() {
 				<?php foreach ( $sum as $n ) : ?>
 					<th style="text-align:right"><?php echo esc_html( number_format_i18n( $n ) ); ?></th>
 				<?php endforeach; ?>
-				<th colspan="2"></th></tr></tfoot>
+				<th colspan="3"></th></tr></tfoot>
 		</table>
 
 		<h2 style="margin-top:28px">Neuen Code anlegen</h2>
@@ -207,6 +233,13 @@ function tm_kamp_page() {
 		document.querySelectorAll('.tm-kamp-copy').forEach(function (b) {
 			b.addEventListener('click', function () {
 				navigator.clipboard.writeText(b.dataset.url).then(function () { b.textContent = 'Kopiert ✓'; setTimeout(function () { b.textContent = 'Kopieren'; }, 1500); });
+			});
+		});
+		document.querySelectorAll('.tm-kamp-reset').forEach(function (f) {
+			f.addEventListener('submit', function (e) {
+				if (!window.confirm('Zähler für „' + f.dataset.code + '“ wirklich auf 0 setzen?\n\nDabei werden alle ' + f.dataset.total + ' gezählten Aufrufe dieses Codes gelöscht. Das lässt sich nicht rückgängig machen. Der Link selbst bleibt.')) {
+					e.preventDefault();
+				}
 			});
 		});
 		document.querySelectorAll('.tm-kamp-qr').forEach(function (b) {
