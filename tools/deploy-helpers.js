@@ -29,6 +29,31 @@ window.tmUp = async function(base, zip){
  return /erfolgreich aktualisiert/.test(r2)?'theme ok':'??';
 };
 window.tmDeploy = async function(base, sha){ const z = await tmZip(sha); return tmUp(base, z); };
+/* Gezielt erneuern statt alles löschen: tmRefresh(base, ['/', '/werben/']) oder tmRefresh(base, 'all'|'listings') */
+window.tmRefresh = async function(base, what){
+ const nonce = await (await fetch(base+'/wp-admin/admin-ajax.php?action=rest-nonce')).text();
+ const call = body => fetch(base+'/wp-json/tm/v1/cache',{method:'POST',headers:{'Content-Type':'application/json','X-WP-Nonce':nonce},body:JSON.stringify(body)}).then(r=>r.json());
+ if (Array.isArray(what)) return call({paths: what});
+ let off = 0, done = [], total = 0;
+ while (off !== null) { const r = await call({scope: what, offset: off, size: 15}); if (!r.done) return r; total = r.total; done = done.concat(r.done); off = r.next; }
+ const ms = done.map(d=>d.ms).sort((a,b)=>a-b);
+ return {total, ok: done.filter(d=>d.code===200).length, fehler: done.filter(d=>d.code!==200), medianMs: ms[Math.floor(ms.length/2)], maxMs: ms[ms.length-1]};
+};
+/* Welche Seiten ein Theme-Deploy ändert (aus den geänderten Dateien zwischen zwei Commits). */
+window.tmScope = async function(from, to){
+ const c = await (await fetch('https://api.github.com/repos/vitalirazin/taximarkt/compare/'+from+'...'+to)).json();
+ const t = c.files.map(f=>f.filename).filter(f=>f.startsWith('wp-content/themes/taximarkt/')).map(f=>f.slice(27));
+ if (!t.length) return [];
+ const map = {'front-page.php':['/'], 'single-rtcl_listing.php':'listings', 'archive-rtcl_listing.php':['/alle-anzeigen/'], 'tm-ping.php':[], 'inc/diagnose.php':[], 'inc/cache.php':[], 'inc/top.php':[]};
+ let paths = [], scope = null;
+ for (const f of t) {
+  const m = f.match(/^page-([a-z0-9-]+)\.php$/);
+  const v = m ? ['/'+m[1]+'/'] : map[f];
+  if (v === undefined) return 'all';
+  if (v === 'listings') scope = 'listings'; else paths = paths.concat(v);
+ }
+ return scope && !paths.length ? scope : (scope ? 'all' : paths);
+};
 window.tmCache = async function(base){
  const adm=base+'/wp-admin/';
  const d=new DOMParser().parseFromString(await (await fetch(adm+'admin.php?page=wpfastestcacheoptions')).text(),'text/html');
