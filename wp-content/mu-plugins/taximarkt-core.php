@@ -29,6 +29,7 @@ foreach ( array(
 	'performance', // Aufräumen von WordPress-Ballast, LiteSpeed-Regeln
 	'security',    // REST-User-Enumeration, Header, XML-RPC
 	'admin',       // Metaboxen, Spalten, Moderation, Datenprüfung
+	'kampagnen',   // Kampagnen-Links /go/<code> mit Zähler (ohne personenbezogene Daten)
 ) as $tm_file ) {
 	require_once TM_CORE_DIR . 'inc/' . $tm_file . '.php';
 }
