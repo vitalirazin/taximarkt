@@ -7,7 +7,7 @@
 (function () {
 	'use strict';
 	var CFG = window.TMORT || {};
-	var MAX = 8;
+	var MAX = 20; // Liste scrollt; kurze Eingaben wie „burg“ haben viele Treffer
 
 	/** Kleinbuchstaben, Umlaute → ae/oe/ue/ss, Akzente weg. */
 	function norm(s) {
