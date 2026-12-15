@@ -590,6 +590,13 @@ function tm_mod_decide( $post_id, $act, $reason = '', $who = '' ) {
 			wp_trash_post( $post_id );
 			break;
 	}
+	// Anzeige im Überblick unter dem Stand der Entscheidung führen (Beanstandungen bleiben für den Vergleich erhalten).
+	if ( 'freigeben' === $act || 'offline' === $act ) {
+		$m['ampel']   = 'freigeben' === $act ? 'gruen' : 'offline';
+		$m['gruende'] = array( ( 'freigeben' === $act ? 'von Ihnen freigegeben' : 'von Ihnen offline genommen: ' . $reason ) . ' (' . $who . ', ' . wp_date( 'd.m.Y H:i' ) . ')' );
+		update_post_meta( $post_id, TM_MOD_META, $m );
+		update_post_meta( $post_id, TM_MOD_AMPEL, $m['ampel'] );
+	}
 	update_post_meta( $post_id, TM_MOD_DEC, array( 't' => time(), 'wer' => $who, 'act' => $act, 'grund' => $reason ) );
 	tm_mod_log_raw( $post_id, $act, $reason ? $reason : $labels[ $act ], 'betreiber', $who, $p->post_title );
 	tm_mod_drop_tokens( $post_id );
@@ -938,7 +945,8 @@ function tm_mod_colors() {
 		'gelb'   => array( 'GELB', '#a16207' ),
 		'rot'    => array( 'ROT', '#b91c1c' ),
 		'email'  => array( 'E-MAIL OFFEN', '#1d4ed8' ),
-		'warten' => array( 'WARTET AUF DICH', '#7c3aed' ),
+		'warten' => array( 'WARTET AUF SIE', '#7c3aed' ),
+		'offline' => array( 'VON IHNEN OFFLINE GENOMMEN', '#52525b' ),
 	);
 }
 
@@ -1139,11 +1147,11 @@ function tm_mod_listing_cards() {
 	$filter = isset( $_GET['ampel'] ) ? sanitize_key( $_GET['ampel'] ) : ''; // phpcs:ignore
 	$paged  = max( 1, (int) ( $_GET['paged'] ?? 1 ) ); // phpcs:ignore
 	$counts = array();
-	foreach ( array( 'warten', 'gelb', 'rot', 'email', 'gruen' ) as $k ) {
+	foreach ( array( 'warten', 'gelb', 'rot', 'email', 'gruen', 'offline' ) as $k ) {
 		$counts[ $k ] = count( get_posts( array( 'post_type' => TM_PT, 'post_status' => array( 'publish', 'pending', 'draft', TM_EXPIRED ), 'posts_per_page' => -1, 'fields' => 'ids', 'meta_key' => TM_MOD_AMPEL, 'meta_value' => $k ) ) ); // phpcs:ignore
 	}
 	echo '<p>';
-	foreach ( array( '' => 'Alle', 'warten' => 'Wartet auf Sie', 'gelb' => 'Gelb', 'rot' => 'Rot', 'email' => 'E-Mail offen', 'gruen' => 'Grün' ) as $k => $l ) {
+	foreach ( array( '' => 'Alle', 'warten' => 'Wartet auf Sie', 'gelb' => 'Gelb', 'rot' => 'Rot', 'email' => 'E-Mail offen', 'gruen' => 'Grün', 'offline' => 'Offline genommen' ) as $k => $l ) {
 		echo '<a class="button' . ( $filter === $k ? ' button-primary' : '' ) . '" href="' . esc_url( tm_mod_admin_url( array( 'ampel' => $k ) ) ) . '">' . esc_html( $l ) . ( $k ? ' (' . (int) $counts[ $k ] . ')' : '' ) . '</a> ';
 	}
 	echo '</p>';
