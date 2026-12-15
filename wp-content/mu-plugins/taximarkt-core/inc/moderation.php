@@ -981,7 +981,7 @@ function tm_mod_daily_mail() {
 		return '<a href="' . esc_url( $url ) . '" style="display:inline-block;padding:9px 16px;margin:8px 8px 0 0;border-radius:6px;background:' . $bg . ';color:#fff;text-decoration:none;font-weight:bold;font-size:14px">' . esc_html( $label ) . '</a>';
 	};
 	$h  = '<h1 style="font-size:20px;margin:0 0 4px">Neue Anzeigen seit ' . esc_html( wp_date( 'd.m. H:i', $since ) ) . '</h1>';
-	$h .= '<p style="margin:0 0 16px;color:#555">' . (int) ( $count['gruen'] ?? 0 ) . ' grün · ' . (int) ( $count['gelb'] ?? 0 ) . ' gelb · ' . (int) ( $count['rot'] ?? 0 ) . ' rot' . ( ! empty( $count['warten'] ) ? ' · ' . (int) $count['warten'] . ' warten auf dich' : '' ) . ( ! empty( $count['email'] ) ? ' · ' . (int) $count['email'] . ' warten auf E-Mail-Bestätigung' : '' ) . '. Die Buttons funktionieren je einmal und 7 Tage lang; vor dem Ausführen kommt eine Bestätigungsseite.</p>';
+	$h .= '<p style="margin:0 0 16px;color:#555">' . (int) ( $count['gruen'] ?? 0 ) . ' grün · ' . (int) ( $count['gelb'] ?? 0 ) . ' gelb · ' . (int) ( $count['rot'] ?? 0 ) . ' rot' . ( ! empty( $count['warten'] ) ? ' · ' . (int) $count['warten'] . ' warten auf Sie' : '' ) . ( ! empty( $count['email'] ) ? ' · ' . (int) $count['email'] . ' warten auf E-Mail-Bestätigung' : '' ) . '. Die Buttons funktionieren je einmal und 7 Tage lang; vor dem Ausführen kommt eine Bestätigungsseite.</p>';
 	foreach ( $items as $it ) {
 		list( $p, $m ) = $it;
 		$c   = $col[ $m['ampel'] ] ?? array( strtoupper( $m['ampel'] ), '#555' );
