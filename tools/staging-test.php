@@ -24,6 +24,28 @@ add_action( 'admin_post_tm_test_user', function () {
 	wp_send_json( array( 'id' => is_wp_error( $id ) ? 0 : $id ) );
 } );
 
+/** Zeit vorspulen: fällige GELB-Mail einer Anzeige jetzt auslösen (als wären 2 Stunden vergangen). */
+add_action( 'admin_post_tm_test_due', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'nein' );
+	}
+	$id = (int) ( $_POST['id'] ?? 0 ); // phpcs:ignore
+	$had = (int) get_post_meta( $id, TM_MOD_DUE, true );
+	tm_mod_send_due_gelb( $id );
+	wp_send_json( array( 'faellig_war' => $had ? wp_date( 'H:i', $had ) : 'keine' ) );
+} );
+
+/** Tagesmail jetzt senden (alle Anzeigen der letzten 24 Stunden). */
+add_action( 'admin_post_tm_test_daily', function () {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		wp_die( 'nein' );
+	}
+	update_option( 'tm_mod_daily_last', time() - DAY_IN_SECONDS, false );
+	tm_mod_daily_mail();
+	$t = get_option( 'tm_mod_tokens' );
+	wp_send_json( array( 'tokens' => is_array( $t ) ? count( $t ) : 0, 'next' => wp_date( 'd.m. H:i', wp_next_scheduled( 'tm_mod_daily' ) ), 'weekly' => (bool) wp_next_scheduled( 'tm_mod_weekly' ) ) );
+} );
+
 add_action( 'admin_post_tm_test_listing', function () {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		wp_die( 'nein' );

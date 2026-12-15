@@ -148,7 +148,7 @@ function tm_do_listing_save() {
 	if ( 'gelb' === $ampel ) {
 		tm_redirect( add_query_arg( 'bearbeiten', $id, tm_url( 'aufgeben' ) ), 'listing_returned' );
 	}
-	tm_redirect( tm_url( 'konto' ), array( 'gruen' => 'listing_online', 'email' => 'listing_wait_email', 'rot' => 'listing_rejected' )[ $ampel ] ?? $msg );
+	tm_redirect( tm_url( 'konto' ), array( 'gruen' => 'listing_online', 'email' => 'listing_wait_email', 'rot' => 'listing_rejected', 'warten' => 'listing_review' )[ $ampel ] ?? $msg );
 }
 
 /** Bilder hochladen, entfernen, Reihenfolge (erstes Bild = Titelbild). */

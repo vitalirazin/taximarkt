@@ -131,7 +131,7 @@ $tm_sec = tm_account_section();
 				break;
 			}
 			$tm_labels = array( 'publish' => 'Aktiv', 'pending' => 'In Prüfung', 'draft' => 'Nicht freigegeben', TM_EXPIRED => 'Abgelaufen/beendet' );
-			$tm_modl   = array( 'gelb' => 'Bitte anpassen', 'rot' => 'Abgelehnt', 'email' => 'Wartet auf E-Mail-Bestätigung' );
+			$tm_modl   = array( 'gelb' => 'Bitte anpassen', 'rot' => 'Abgelehnt', 'email' => 'Wartet auf E-Mail-Bestätigung', 'warten' => 'In Prüfung' );
 			echo '<ul class="rows">';
 			foreach ( $tm_q->posts as $tm_p ) {
 				$tm_id   = $tm_p->ID;
