@@ -45,10 +45,10 @@ function tm_mod_defaults() {
 			'konzession abgabe',
 			'konzession uebernahme',
 			'nur konzession',
-			'ohne fahrzeug',
+			'ohne fahrzeug + konzession|genehmigung',
 			'konzessionsnummer',
-			'preisvorstellung + konzession',
-			'kaufabwicklung + konzession',
+			'preisvorstellung + konzession|genehmigung',
+			'kaufabwicklung + konzession|genehmigung',
 			'taxischein verkauf',
 		) ),
 		'spam'  => implode( "\n", array(
@@ -170,20 +170,30 @@ function tm_mod_find_near( $term, $tokens ) {
  * Risiko-Begriffe in den Feldern einer Anzeige.
  * $fields: [ 'Titel' => '…', 'Text' => '…', … ]. Ergebnis: Liste [ 'feld' => …, 'stelle' => …, 'begriff' => … ].
  */
-function tm_mod_risk_hits( $fields ) {
+function tm_mod_risk_hits( $fields, $jobs = false ) {
 	$hits = array();
 	$tok  = array();
 	foreach ( $fields as $f => $txt ) {
 		$tok[ $f ] = tm_mod_tokens( $txt );
 	}
 	foreach ( tm_mod_lines( 'risk' ) as $term ) {
+		// In Jobs-Kategorien ist „ohne Fahrzeug“ normal (Fahrer ohne eigenes Auto) und wird nie gewertet.
+		if ( $jobs && false !== strpos( tm_mod_norm( $term ), 'ohne fahrzeug' ) ) {
+			continue;
+		}
 		if ( false !== strpos( $term, '+' ) ) {
-			// „a + b“: beide irgendwo in der Anzeige
+			// „a + b“: beide irgendwo in der Anzeige; „b|c“ = eines davon genügt
 			$parts = array_map( 'trim', explode( '+', $term ) );
 			$found = array();
 			foreach ( $parts as $p ) {
 				foreach ( $tok as $f => $t ) {
-					$s = tm_mod_find_near( $p, $t );
+					$s = '';
+					foreach ( array_map( 'trim', explode( '|', $p ) ) as $alt ) {
+						$s = '' !== $alt ? tm_mod_find_near( $alt, $t ) : '';
+						if ( '' !== $s ) {
+							break;
+						}
+					}
 					if ( '' !== $s ) {
 						$found[] = array( $f, $s );
 						break;
@@ -335,7 +345,7 @@ function tm_mod_check( $post_id ) {
 		'Bild-Dateiname' => $img_names,
 		'Bild-Alt-Text'  => $img_alts,
 	);
-	$hits         = tm_mod_risk_hits( $fields );
+	$hits         = tm_mod_risk_hits( $fields, $cat && 'jobs' === tm_cat_meta( $cat->slug )['area'] );
 	$res['konz']  = tm_mod_is_konz( $post_id, $title, $desc );
 	$has_imgs     = (bool) tm_listing_images( $post_id );
 	$res['bilder'] = $res['konz'] && $has_imgs && ! get_post_meta( $post_id, TM_MOD_IMG_OK, true );
@@ -804,7 +814,7 @@ function tm_mod_settings_page() {
 	$s = tm_mod_settings();
 	echo '<div class="wrap"><h1>Moderation – Begriffe</h1><form method="post">' . wp_nonce_field( 'tm_mod_settings', '_wpnonce', true, false );
 	echo '<p>Ein Begriff je Zeile. Groß-/Kleinschreibung, Umlaute (ä = ae) und Bindestriche/Leerzeichen sind egal. Wortteile treffen auch längere Wörter („verkauf“ findet „verkaufe“, „Verkauf“, „verkauft“).<br>';
-	echo '<code>konzession verkauf</code> = beide Wörter nah beieinander (bis 2 Wörter dazwischen, Reihenfolge egal) · <code>preisvorstellung + konzession</code> = beide irgendwo in der Anzeige · Zeilen mit <code>#</code> sind Kommentare.</p>';
+	echo '<code>konzession verkauf</code> = beide Wörter nah beieinander (bis 2 Wörter dazwischen, Reihenfolge egal) · <code>preisvorstellung + konzession|genehmigung</code> = beides irgendwo in der Anzeige (<code>|</code> = eines davon genügt) · Begriffe mit „ohne fahrzeug“ zählen in Jobs-Kategorien nie · Zeilen mit <code>#</code> sind Kommentare.</p>';
 	echo '<h2>Risiko-Begriffe Konzession (→ GELB, zurück an den Autor)</h2><textarea name="risk" rows="14" class="large-text code">' . esc_textarea( $s['risk'] ) . '</textarea>';
 	echo '<h2>Spam-Wörter (→ ROT)</h2><textarea name="spam" rows="8" class="large-text code">' . esc_textarea( $s['spam'] ) . '</textarea>';
 	echo '<h2>Wegwerf-E-Mail-Domains (→ ROT)</h2><textarea name="trash" rows="8" class="large-text code">' . esc_textarea( $s['trash'] ) . '</textarea>';

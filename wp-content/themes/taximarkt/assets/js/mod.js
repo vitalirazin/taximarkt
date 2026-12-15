@@ -70,12 +70,17 @@
 
 	var check = function () {
 		var fields = { Titel: tokens(title.value), Text: tokens(desc.value) };
-		var hits = [], seen = {};
+		var hits = [], seen = {}, jobs = typ() === 'job' || typ() === 'jobgesuch';
 		risk.forEach(function (term) {
+			if (jobs && norm(term).indexOf('ohne fahrzeug') > -1) { return; }
 			if (term.indexOf('+') > -1) {
 				var parts = term.split('+').map(function (p) { return p.trim(); }), found = [];
 				parts.forEach(function (p) {
-					for (var f in fields) { var s = findNear(p, fields[f]); if (s) { found.push([f, s]); break; } }
+					for (var f in fields) {
+						var s = '';
+						p.split('|').some(function (alt) { alt = alt.trim(); s = alt ? findNear(alt, fields[f]) : ''; return !!s; });
+						if (s) { found.push([f, s]); break; }
+					}
 				});
 				if (found.length === parts.length) { hits.push({ feld: found[0][0], stelle: found.map(function (x) { return x[1]; }).join(' … '), parts: found }); }
 				return;
