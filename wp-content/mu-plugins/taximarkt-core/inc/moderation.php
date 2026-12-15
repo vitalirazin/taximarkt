@@ -1128,7 +1128,7 @@ function tm_mod_admin_page() {
 		tm_mod_listing_cards();
 	}
 	if ( tm_mod_is_staging() ) {
-		echo '<h2>E-Mails (nur Staging-Protokoll)</h2><p>Auf Staging gehen E-Mails nur an die Admin-Adresse wirklich raus, alle anderen werden nur hier angezeigt.</p>';
+		echo '<h2>E-Mails (nur Staging-Protokoll)</h2><p>Auf Staging geht jede E-Mail nur an die Admin-Adresse (Betreff mit [STAGING]); hier steht der ursprüngliche Empfänger.</p>';
 		foreach ( array_reverse( (array) get_option( 'tm_mod_maillog', array() ) ) as $m ) {
 			$html = false !== stripos( $m['body'], '<html' );
 			echo '<details style="background:#fff;border:1px solid #ddd;padding:8px 12px;margin:6px 0"><summary><strong>' . esc_html( $m['subject'] ) . '</strong> → ' . esc_html( $m['to'] ) . ' · ' . esc_html( wp_date( 'd.m. H:i:s', $m['t'] ) ) . ( $m['sent'] ? '' : ' · <em>nicht versendet</em>' ) . '</summary>' . ( $html ? '<iframe sandbox style="width:100%;height:640px;border:0" srcdoc="' . esc_attr( $m['body'] ) . '"></iframe>' : '<pre style="white-space:pre-wrap;font:13px/1.5 monospace">' . esc_html( $m['body'] ) . '</pre>' ) . '</details>';
@@ -1317,13 +1317,29 @@ function tm_mod_is_staging() {
 }
 
 if ( tm_mod_is_staging() ) {
-	/** Auf Staging nur an die Admin-Adresse wirklich senden; alles protokollieren. */
-	add_filter( 'pre_wp_mail', function ( $return, $atts ) {
+	/**
+	 * Staging: JEDE Mail geht nur an die Admin-Adresse, nie an echte Nutzer.
+	 * Betreff beginnt mit [STAGING], der ursprüngliche Empfänger steht oben im Text. Cc/Bcc werden entfernt.
+	 */
+	add_filter( 'wp_mail', function ( $atts ) {
+		$admin = tm_admin_email();
 		$to    = is_array( $atts['to'] ) ? implode( ', ', $atts['to'] ) : (string) $atts['to'];
-		$send  = strtolower( trim( $to ) ) === strtolower( tm_admin_email() );
+		if ( 0 !== strpos( (string) $atts['subject'], '[STAGING]' ) ) {
+			$atts['subject'] = '[STAGING] ' . $atts['subject'];
+		}
+		$note = 'Testmail von Staging (/franklin) – ursprünglich an: ' . $to;
+		if ( false !== stripos( (string) $atts['message'], '<body' ) ) {
+			$atts['message'] = preg_replace( '/<body([^>]*)>/i', '<body$1><p style="background:#fef3c7;padding:8px 12px;font:13px Arial,sans-serif;margin:0 0 12px">' . esc_html( $note ) . '</p>', $atts['message'], 1 );
+		} else {
+			$atts['message'] = $note . "\n\n" . $atts['message'];
+		}
+		$atts['to'] = $admin;
+		$h          = is_array( $atts['headers'] ) ? $atts['headers'] : preg_split( '/\r?\n/', (string) $atts['headers'] );
+		$atts['headers'] = array_values( array_filter( $h, function ( $l ) { return $l && ! preg_match( '/^\s*b?cc\s*:/i', $l ); } ) );
+
 		$log   = (array) get_option( 'tm_mod_maillog', array() );
-		$log[] = array( 't' => time(), 'to' => $to, 'subject' => $atts['subject'], 'body' => $atts['message'], 'sent' => $send );
+		$log[] = array( 't' => time(), 'to' => $to, 'an' => $admin, 'subject' => $atts['subject'], 'body' => $atts['message'], 'sent' => true, 'headers' => $atts['headers'] );
 		update_option( 'tm_mod_maillog', array_slice( $log, -40 ), false );
-		return $send ? $return : true;
-	}, 10, 2 );
+		return $atts;
+	}, PHP_INT_MAX );
 }
