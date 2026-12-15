@@ -86,7 +86,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 	<div class="page-h" style="margin-top:0">
 		<div>
 			<h1 style="font-size:34px"><?php echo $tm_id ? 'Anzeige bearbeiten' : 'Anzeige aufgeben'; ?></h1>
-			<p><?php echo $tm_id ? 'Änderungen an Titel, Text oder Kategorie werden vor der Veröffentlichung erneut geprüft.' : 'Jede Anzeige wird vor der Veröffentlichung geprüft – meist in weniger als einem Werktag. Laufzeit ' . (int) TM_DAYS . ' Tage, verlängerbar.'; ?></p>
+			<p><?php echo $tm_id ? 'Nach dem Speichern wird die Anzeige automatisch erneut geprüft. Ist alles in Ordnung, ist sie sofort online.' : 'Jede Anzeige wird beim Absenden automatisch geprüft und ist meist sofort online. Laufzeit ' . (int) TM_DAYS . ' Tage, verlängerbar.'; ?></p>
 		</div>
 	</div>
 	<ol class="steps" aria-label="Ablauf">
@@ -96,11 +96,37 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 	<?php if ( $tm_state['errors'] ) : ?>
 		<ul class="note bad mt16" role="alert" style="padding-left:34px"><?php foreach ( $tm_state['errors'] as $tm_e ) : ?><li><?php echo esc_html( $tm_e ); ?></li><?php endforeach; ?></ul>
 	<?php endif; ?>
-	<?php if ( 'draft' === $tm_status && tm_get( $tm_id, 'reject' ) ) : ?>
-		<p class="note bad mt16">Nicht freigegeben: <?php echo esc_html( tm_get( $tm_id, 'reject' ) ); ?></p>
+	<?php
+	$tm_mod = $tm_id ? get_post_meta( $tm_id, '_tm_mod', true ) : '';
+	$tm_mod = is_array( $tm_mod ) ? $tm_mod : array();
+	if ( 'draft' === $tm_status && $tm_mod && 'gelb' === $tm_mod['ampel'] && function_exists( 'tm_mod_suggestion' ) ) :
+		$tm_sug = tm_mod_suggestion( $tm_id );
+		?>
+		<div class="note warn mt16" role="alert">
+			<strong>Noch nicht online – bitte kurz anpassen.</strong>
+			<?php if ( $tm_mod['treffer'] ) : ?>
+				Diese Formulierungen haben wir gefunden:
+				<ul><?php foreach ( $tm_mod['treffer'] as $tm_h ) : ?><li><mark><?php echo esc_html( $tm_h['stelle'] ); ?></mark> (<?php echo esc_html( $tm_h['feld'] ); ?>)</li><?php endforeach; ?></ul>
+				Eine Taxigenehmigung kann nicht einzeln verkauft werden. Sie geht nur mit dem Unternehmen oder einem wesentlichen Unternehmensteil über und braucht die Zustimmung der Genehmigungsbehörde (§ 2 Abs. 3 PBefG).<br>
+				Vorschlag – Titel: <b><?php echo esc_html( $tm_sug['titel'] ); ?></b>. Text: <?php echo esc_html( $tm_sug['text'] ); ?>
+			<?php endif; ?>
+			<?php if ( ! empty( $tm_mod['bilder'] ) ) : ?>
+				<p class="mt8">Bitte bestätigen Sie unter „3. Bilder“, dass Ihre Bilder keine Angebote zum Verkauf einer Konzession enthalten.</p>
+			<?php endif; ?>
+			<p class="mt8">Nach dem Speichern prüfen wir sofort neu. Passt alles, ist die Anzeige direkt online.</p>
+		</div>
+	<?php elseif ( 'draft' === $tm_status && tm_get( $tm_id, 'reject' ) ) : ?>
+		<p class="note bad mt16"><?php echo esc_html( tm_get( $tm_id, 'reject' ) ); ?></p>
 	<?php endif; ?>
 
-	<form method="post" enctype="multipart/form-data" class="stack mt24" data-listing-form>
+	<?php
+	$tm_risk = function_exists( 'tm_mod_lines' ) ? tm_mod_lines( 'risk' ) : array();
+	$tm_mjs  = array(
+		'risk' => $tm_risk,
+		'sug'  => function_exists( 'tm_mod_hint_text' ) ? array( 'titel' => 'Taxibetrieb zur Übernahme', 'titelG' => 'Suche Taxibetrieb zur Übernahme', 'text' => tm_mod_hint_text( false ), 'textG' => tm_mod_hint_text( true ) ) : null,
+	);
+	?>
+	<form method="post" enctype="multipart/form-data" class="stack mt24" data-listing-form data-mod="<?php echo esc_attr( wp_json_encode( $tm_mjs ) ); ?>">
 		<input type="hidden" name="tm_action" value="listing_save"><?php echo tm_nonce_field( 'listing_save' ); // phpcs:ignore ?>
 		<?php if ( $tm_id ) : ?><input type="hidden" name="listing_id" value="<?php echo (int) $tm_id; ?>"><?php endif; ?>
 
@@ -114,6 +140,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 			<h2 style="font-size:20px">2. Angaben</h2>
 			<label class="f">Titel *<input class="in" name="title" required minlength="10" maxlength="120" value="<?php echo esc_attr( $tm_v( 'title' ) ); ?>" placeholder="z. B. Mercedes E 220 d Taxi, Taxameter, HU neu"><small>Mindestens 10 Zeichen. Keine Telefonnummern im Titel.</small></label>
 			<label class="f">Beschreibung *<textarea class="in" name="desc" rows="8" required minlength="30"><?php echo esc_textarea( $tm_v( 'desc' ) ); ?></textarea></label>
+			<div class="note warn" data-mod-hint hidden aria-live="polite"></div>
 
 			<div class="row">
 				<label class="f">Preis (€)<input class="in" name="price" inputmode="decimal" value="<?php echo esc_attr( $tm_v( 'price' ) ); ?>" placeholder="leer = auf Anfrage"></label>
@@ -147,12 +174,12 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 					<label class="f">Antrieb<select class="in" name="f_antrieb" disabled><option value="">egal</option><?php foreach ( array( 'Hybrid', 'Elektro', 'Diesel', 'Benzin', 'Erdgas' ) as $tm_x ) : ?><option<?php selected( $tm_v( 'f_antrieb' ), $tm_x ); ?>><?php echo esc_html( $tm_x ); ?></option><?php endforeach; ?></select></label>
 					<?php echo $tm_field( 'sitze', 'Sitzplätze (mind.)', 'inputmode="numeric" disabled' ); // phpcs:ignore ?>
 				</div>
-				<?php echo $tm_field( 'genehm', 'Gesuchte Genehmigung', 'placeholder="z. B. Taxi-Konzession Berlin" disabled' ); // phpcs:ignore ?>
+				<?php echo $tm_field( 'genehm', 'Gesuchte Genehmigung', 'placeholder="z. B. Taxibetrieb mit Genehmigung in Berlin" disabled' ); // phpcs:ignore ?>
 			</div>
 
 			<div class="stack" data-typ-fields="betrieb">
 				<div class="row">
-					<?php echo $tm_field( 'genehm', 'Genehmigungen', 'placeholder="z. B. 2 Taxi-Konzessionen" disabled' ); // phpcs:ignore ?>
+					<?php echo $tm_field( 'genehm', 'Genehmigungen', 'placeholder="z. B. 2 Taxigenehmigungen" disabled' ); // phpcs:ignore ?>
 					<?php echo $tm_field( 'fahrzeuge', 'Fahrzeuge', 'placeholder="z. B. 2 Fahrzeuge inklusive" disabled' ); // phpcs:ignore ?>
 				</div>
 				<?php echo $tm_field( 'behoerde', 'Genehmigungsbehörde', 'placeholder="z. B. LABO Berlin" disabled', 'Eine Übertragung braucht die Zustimmung der Genehmigungsbehörde (§ 2 Abs. 3 PBefG).' ); // phpcs:ignore ?>
@@ -191,6 +218,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 				<input type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple data-img-preview="#tm-preview">
 			</label>
 			<ul class="ups" id="tm-preview" aria-live="polite"></ul>
+			<label class="chk" data-mod-imgok><input type="checkbox" name="img_ok" value="1"<?php checked( ! empty( $tm_d['img_ok'] ) || ( $tm_id && get_post_meta( $tm_id, '_tm_img_ok', true ) ) ); ?>><span>Meine Bilder enthalten keine Angebote zum Verkauf einer Konzession. <small class="muted">Nötig bei Anzeigen zu Betrieben, Betriebsanteilen und Genehmigungen mit Bildern.</small></span></label>
 		</section>
 
 		<section class="box stack">
@@ -225,7 +253,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 			<label class="chk"><input type="checkbox" name="agb" value="1" required<?php checked( ! empty( $tm_d['agb'] ) ); ?>>Ich akzeptiere die <a href="<?php echo esc_url( tm_url( 'nutzung' ) ); ?>" target="_blank">Nutzungsbedingungen</a>. Ich biete nur an, was ich anbieten darf (bei Betriebsanteilen: Zustimmung der Genehmigungsbehörde).</label>
 		<?php endif; ?>
 		<div class="row">
-			<button class="btn pri none"><?php echo $tm_id ? 'Änderungen speichern' : 'Zur Prüfung senden'; ?></button>
+			<button class="btn pri none"><?php echo $tm_id ? 'Änderungen speichern' : 'Anzeige absenden'; ?></button>
 			<a class="btn none" href="<?php echo esc_url( tm_url( 'konto' ) ); ?>">Abbrechen</a>
 		</div>
 	</form>

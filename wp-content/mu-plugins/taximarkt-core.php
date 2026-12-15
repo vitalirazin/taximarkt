@@ -20,6 +20,7 @@ foreach ( array(
 	'query',       // Suche, Filter, Sortierung
 	'accounts',    // Anmeldung, Registrierung, Passwort, Profil, Merkliste, Login-Schutz
 	'listings',    // Anzeige aufgeben, bearbeiten, verlängern, löschen, Aufrufe, Ablauf
+	'moderation',  // automatische Prüfung (Grün/Gelb/Rot), E-Mail-Bestätigung, Wochenübersicht
 	'messages',    // Postfach (Nachrichten zwischen Mitgliedern) und Kontakt an Anbieter
 	'firmen',      // Firmenprofile + Bewertungen
 	'forms',       // Kontakt, Werben, Beratung, Meldungen, Newsletter (Double-Opt-in)

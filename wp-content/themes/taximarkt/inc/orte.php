@@ -93,4 +93,9 @@ add_action( 'wp_enqueue_scripts', function () {
 	$f = get_template_directory() . '/assets/js/ort.js';
 	wp_enqueue_script( 'tm-ort', get_template_directory_uri() . '/assets/js/ort.js', array(), TM_THEME_VERSION . '.' . filemtime( $f ), array( 'strategy' => 'defer', 'in_footer' => true ) );
 	wp_localize_script( 'tm-ort', 'TMORT', array( 'url' => tm_orte_url() ) );
+	if ( $form && is_user_logged_in() ) {
+		// Live-Hinweis bei Risiko-Begriffen (Moderation); Seite ist privat und wird nicht gecacht.
+		$m = get_template_directory() . '/assets/js/mod.js';
+		wp_enqueue_script( 'tm-mod', get_template_directory_uri() . '/assets/js/mod.js', array(), TM_THEME_VERSION . '.' . filemtime( $m ), array( 'strategy' => 'defer', 'in_footer' => true ) );
+	}
 } );

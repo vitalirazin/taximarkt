@@ -76,6 +76,13 @@ $tm_sec = tm_account_section();
 		<a class="btn pri" href="<?php echo esc_url( tm_url( 'aufgeben' ) ); ?>">Neue Anzeige</a>
 	</div>
 	<?php echo tm_notices(); // phpcs:ignore ?>
+	<?php if ( function_exists( 'tm_mod_email_ok' ) && ! tm_mod_email_ok( $tm_u->ID ) ) : ?>
+		<form method="post" class="note mt16 row" style="align-items:center;gap:8px 16px">
+			<span style="flex:1 1 300px"><strong>Bitte bestätigen Sie Ihre E-Mail-Adresse.</strong> Wir haben Ihnen einen Link an <?php echo esc_html( $tm_u->user_email ); ?> geschickt. Erst danach gehen neue Anzeigen automatisch online.</span>
+			<input type="hidden" name="tm_action" value="email_resend"><?php echo tm_nonce_field( 'email_resend' ); // phpcs:ignore ?>
+			<button class="btn sm">Link erneut senden</button>
+		</form>
+	<?php endif; ?>
 	<nav class="tabs tabs-scroll mt24" aria-label="Kontobereiche">
 		<?php foreach ( $tm_tabs as $tm_k => $tm_t ) : ?><a href="<?php echo esc_url( $tm_t[1] ); ?>"<?php echo $tm_k === $tm_sec ? ' aria-current="page"' : ''; ?>><?php echo esc_html( $tm_t[0] ); ?></a><?php endforeach; ?>
 	</nav>
@@ -124,10 +131,13 @@ $tm_sec = tm_account_section();
 				break;
 			}
 			$tm_labels = array( 'publish' => 'Aktiv', 'pending' => 'In Prüfung', 'draft' => 'Nicht freigegeben', TM_EXPIRED => 'Abgelaufen/beendet' );
+			$tm_modl   = array( 'gelb' => 'Bitte anpassen', 'rot' => 'Abgelehnt', 'email' => 'Wartet auf E-Mail-Bestätigung' );
 			echo '<ul class="rows">';
 			foreach ( $tm_q->posts as $tm_p ) {
 				$tm_id   = $tm_p->ID;
 				$tm_st   = $tm_p->post_status;
+				$tm_m    = get_post_meta( $tm_id, '_tm_mod', true );
+				$tm_ma   = is_array( $tm_m ) && in_array( $tm_st, array( 'draft', 'pending' ), true ) && isset( $tm_modl[ $tm_m['ampel'] ] ) ? $tm_m['ampel'] : '';
 				$tm_exp  = tm_get( $tm_id, 'expiry' );
 				$tm_days = $tm_exp ? (int) ceil( ( strtotime( $tm_exp ) - time() ) / DAY_IN_SECONDS ) : null;
 				$tm_th   = tm_listing_thumb_id( $tm_id );
@@ -136,7 +146,7 @@ $tm_sec = tm_account_section();
 				};
 				echo '<li><span class="thumb" style="width:110px">' . ( $tm_th ? wp_get_attachment_image( $tm_th, 'thumbnail', false, array( 'alt' => '' ) ) : tm_icon( 'camera', 22 ) ) . '</span>'; // phpcs:ignore
 				echo '<span style="flex:1 1 260px;min-width:0"><a href="' . esc_url( get_permalink( $tm_id ) ) . '" style="font-weight:600;text-decoration:none">' . esc_html( get_the_title( $tm_id ) ) . '</a><br>';
-				echo '<span class="row" style="gap:12px;font-size:13.5px;margin-top:4px"><span class="status none ' . esc_attr( $tm_st ) . '">' . esc_html( isset( $tm_labels[ $tm_st ] ) ? $tm_labels[ $tm_st ] : $tm_st ) . '</span>';
+				echo '<span class="row" style="gap:12px;font-size:13.5px;margin-top:4px"><span class="status none ' . esc_attr( $tm_st ) . '">' . esc_html( $tm_ma ? $tm_modl[ $tm_ma ] : ( isset( $tm_labels[ $tm_st ] ) ? $tm_labels[ $tm_st ] : $tm_st ) ) . '</span>';
 				echo '<span class="muted none">' . esc_html( tm_price_label( $tm_id ) ) . ' · ' . (int) tm_get( $tm_id, 'views', 0 ) . ' Aufrufe</span>';
 				if ( 'publish' === $tm_st && null !== $tm_days && ! tm_get( $tm_id, 'never' ) ) {
 					echo '<span class="muted none">' . tm_icon( 'clock', 14 ) . ' läuft noch ' . max( 0, $tm_days ) . ' Tage</span>'; // phpcs:ignore

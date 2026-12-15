@@ -77,24 +77,14 @@ function tm_do_listing_save() {
 		tm_redirect( $back );
 	}
 
-	$status = 'pending';
-	$msg    = 'listing_saved';
-	if ( ! $is_new ) {
-		$old       = get_post( $id );
-		$old_cat   = tm_listing_cat( $id );
-		$unchanged = $old->post_title === $title && trim( $old->post_content ) === trim( $desc ) && $old_cat && (int) $old_cat->term_id === $cat;
-		if ( 'publish' === $old->post_status && ( $unchanged || current_user_can( 'edit_others_posts' ) ) ) {
-			$status = 'publish';
-			$msg    = 'listing_updated';
-		} else {
-			$msg = 'publish' === $old->post_status ? 'listing_review' : 'listing_updated';
-		}
-	}
-	if ( current_user_can( 'edit_others_posts' ) && $is_new ) {
-		$status = 'publish';
-	}
+	// Betreiber veröffentlicht direkt; alle anderen Anzeigen prüft die automatische Moderation
+	// (moderation.php) nach dem Speichern. Bis dahin bleibt der bisherige Status, neue Anzeigen „In Prüfung“.
+	$admin  = current_user_can( 'edit_others_posts' );
+	$status = $admin ? ( $is_new ? 'publish' : get_post_status( $id ) ) : ( $is_new ? 'pending' : get_post_status( $id ) );
+	$msg    = $is_new ? 'listing_saved' : 'listing_updated';
 
-	$postarr = array(
+	$old_top_wish = $is_new ? '' : tm_get( $id, 'top_wish' );
+	$postarr      = array(
 		'post_type'    => TM_PT,
 		'post_title'   => $title,
 		'post_content' => $desc,
@@ -142,18 +132,23 @@ function tm_do_listing_save() {
 	}
 
 	tm_handle_listing_images( $id );
+	update_post_meta( $id, '_tm_img_ok', empty( $_POST['img_ok'] ) ? '' : 1 ); // phpcs:ignore -- Bestätigung „keine Konzessions-Angebote auf Bildern“
 
-	if ( $is_new ) {
-		tm_mail(
-			tm_admin_email(),
-			'Neue Anzeige zur Prüfung: ' . $title,
-			"Eine neue Anzeige wartet auf Freigabe.\n\n" . $title . "\n\nPrüfen: " . admin_url( 'post.php?action=edit&post=' . $id )
-		);
-	} elseif ( 'pending' === $status ) {
-		tm_mail( tm_admin_email(), 'Geänderte Anzeige zur Prüfung: ' . $title, 'Prüfen: ' . admin_url( 'post.php?action=edit&post=' . $id ) );
-	}
 	delete_transient( 'tm_form_' . $uid );
-	tm_redirect( tm_url( 'konto' ), $msg );
+
+	// Top-Anzeige angefragt: das ist eine Kaufanfrage, keine Moderation – Betreiber sofort informieren.
+	if ( 'top' === tm_post( 'pack' ) && ( $is_new || ! $old_top_wish ) && ! $admin ) {
+		tm_mail( tm_admin_email(), 'Top-Anzeige angefragt: ' . $title, "Ein Anbieter möchte seine Anzeige als Top-Anzeige buchen.\n\n" . $title . "\n" . admin_url( 'post.php?action=edit&post=' . $id ) );
+	}
+
+	if ( $admin || ! function_exists( 'tm_mod_run' ) ) {
+		tm_redirect( tm_url( 'konto' ), $msg );
+	}
+	$ampel = tm_mod_run( $id, $is_new ? 'neu' : 'bearbeitet' );
+	if ( 'gelb' === $ampel ) {
+		tm_redirect( add_query_arg( 'bearbeiten', $id, tm_url( 'aufgeben' ) ), 'listing_returned' );
+	}
+	tm_redirect( tm_url( 'konto' ), array( 'gruen' => 'listing_online', 'email' => 'listing_wait_email', 'rot' => 'listing_rejected' )[ $ampel ] ?? $msg );
 }
 
 /** Bilder hochladen, entfernen, Reihenfolge (erstes Bild = Titelbild). */
@@ -249,7 +244,7 @@ add_action( 'transition_post_status', function ( $new, $old, $post ) {
 	}
 	update_post_meta( $post->ID, '_tm_approved', 1 );
 	delete_post_meta( $post->ID, tm_meta_key( 'reject' ) );
-	if ( 'pending' === $old ) {
+	if ( 'pending' === $old && empty( $GLOBALS['tm_mod_running'] ) ) { // automatische Freigabe schickt ihre eigene Mail
 		$u = get_userdata( $post->post_author );
 		if ( $u && (int) $u->ID !== get_current_user_id() ) {
 			tm_mail( $u->user_email, 'Ihre Anzeige ist online', "Guten Tag,\n\nIhre Anzeige „" . $post->post_title . "“ wurde geprüft und ist jetzt online:\n" . get_permalink( $post ) . "\n\nSie läuft " . TM_DAYS . ' Tage und lässt sich unter „Mein Konto“ verlängern.' );

@@ -35,6 +35,7 @@ textarea.in{height:auto;padding:10px 12px;line-height:1.55;resize:vertical}
 select.in{padding:0 8px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14.5px;font-weight:400;line-height:1.5}
 .chk input{width:18px;height:18px;margin:2px 0 0;flex:none}
+.chk[hidden]{display:none}
 .row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 200px}
 .row>.none{flex:none}
 fieldset{border:0;margin:0;padding:0;min-width:0}
@@ -54,6 +55,9 @@ legend{padding:0;margin-bottom:6px;font-size:13.5px;font-weight:500}
 .note{padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:14.5px;line-height:1.6;color:var(--ink2)}
 .note.ok{border-color:#BBF7D0;background:#F0FDF4;color:var(--ok)}
 .note.bad{border-color:#FECACA;background:#FEF2F2;color:var(--bad)}
+.note.warn{border-color:#FDE68A;background:#FFFBEB;color:#78350F}
+.note.warn ul{margin:6px 0 10px;padding-left:20px}
+.note.warn mark{background:#FDE68A;color:inherit;padding:0 2px;border-radius:3px}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .box{border:1px solid var(--line);border-radius:8px;padding:22px 24px}
 .status{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500}
