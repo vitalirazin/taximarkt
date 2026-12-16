@@ -21,8 +21,52 @@ add_filter( 'document_title_parts', function ( $p ) {
 	} elseif ( is_singular( TM_PT ) ) {
 		$c = tm_listing_cat( get_queried_object_id() );
 		$p['title'] = get_the_title() . ( $c ? ' – ' . $c->name : '' ) . ' in ' . tm_listing_place( get_queried_object_id() );
+	} elseif ( is_singular( 'post' ) ) {
+		$t = trim( (string) get_post_meta( get_queried_object_id(), 'tm_seo_title', true ) );
+		if ( '' !== $t ) {
+			$p = array( 'title' => $t ); // eigener SEO-Titel ersetzt den ganzen Titel
+		}
 	}
 	return $p;
+} );
+
+/** Eigener SEO-Titel und Meta-Beschreibung für News-Beiträge (Box „SEO“ im Editor). */
+add_action( 'init', function () {
+	foreach ( array( 'tm_seo_title', 'tm_seo_desc' ) as $k ) {
+		register_post_meta( 'post', $k, array(
+			'type'              => 'string',
+			'single'            => true,
+			'show_in_rest'      => true,
+			'sanitize_callback' => 'sanitize_text_field',
+			'auth_callback'     => function () {
+				return current_user_can( 'edit_posts' );
+			},
+		) );
+	}
+} );
+
+add_action( 'add_meta_boxes_post', function () {
+	add_meta_box( 'tm-seo', 'SEO', function ( $post ) {
+		wp_nonce_field( 'tm_seo', 'tm_seo_nonce' );
+		$t = get_post_meta( $post->ID, 'tm_seo_title', true );
+		$d = get_post_meta( $post->ID, 'tm_seo_desc', true );
+		echo '<p><label for="tm_seo_title"><strong>SEO-Titel</strong> (leer = Beitragstitel)</label><br><input type="text" id="tm_seo_title" name="tm_seo_title" value="' . esc_attr( $t ) . '" style="width:100%" maxlength="120"></p>';
+		echo '<p><label for="tm_seo_desc"><strong>Meta-Beschreibung</strong> (max. 160 Zeichen, leer = Textanfang)</label><br><textarea id="tm_seo_desc" name="tm_seo_desc" rows="3" style="width:100%" maxlength="300">' . esc_textarea( $d ) . '</textarea></p>';
+	}, 'post', 'normal', 'default' );
+} );
+
+add_action( 'save_post_post', function ( $id ) {
+	if ( ! isset( $_POST['tm_seo_nonce'] ) || ! wp_verify_nonce( sanitize_key( $_POST['tm_seo_nonce'] ), 'tm_seo' ) || ! current_user_can( 'edit_post', $id ) || wp_is_post_revision( $id ) ) {
+		return;
+	}
+	foreach ( array( 'tm_seo_title', 'tm_seo_desc' ) as $k ) {
+		$v = isset( $_POST[ $k ] ) ? sanitize_text_field( wp_unslash( $_POST[ $k ] ) ) : '';
+		if ( '' === $v ) {
+			delete_post_meta( $id, $k );
+		} else {
+			update_post_meta( $id, $k, $v );
+		}
+	}
 } );
 
 /** Meta-Beschreibung (max. 160 Zeichen). */
@@ -36,6 +80,9 @@ function tm_meta_description() {
 	} elseif ( is_singular() ) {
 		$post = get_queried_object();
 		$d    = has_excerpt( $post ) ? $post->post_excerpt : $post->post_content;
+		if ( 'post' === $post->post_type && get_post_meta( $post->ID, 'tm_seo_desc', true ) ) {
+			$d = get_post_meta( $post->ID, 'tm_seo_desc', true );
+		}
 		if ( is_singular( TM_PT ) ) {
 			$d = tm_price_label( $post->ID ) . ' · ' . tm_listing_place( $post->ID, true ) . ' · ' . $d;
 		}
