@@ -61,6 +61,50 @@ add_filter( 'heartbeat_settings', function ( $s ) {
 	return $s;
 } );
 
+/* ------------------------------------------------- Backend schneller (nur Admin/Login) */
+
+/**
+ * WP-Cron im Backend und auf der Login-Seite erst anstoßen, nachdem die Seite ausgeliefert ist.
+ * Das Anstoßen (Aufruf der eigenen wp-cron.php) blockiert auf IONOS bis zu ~1 s pro Seitenaufruf.
+ * Besucherseiten bleiben unverändert.
+ */
+add_action( 'init', function () {
+	$login = isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'];
+	if ( ! ( is_admin() || $login ) || wp_doing_ajax() || wp_doing_cron() ) {
+		return;
+	}
+	$finish = function_exists( 'fastcgi_finish_request' ) ? 'fastcgi_finish_request' : ( function_exists( 'litespeed_finish_request' ) ? 'litespeed_finish_request' : '' );
+	if ( '' === $finish ) {
+		return;
+	}
+	$hook = has_action( 'wp_loaded', '_wp_cron' ) ? array( 'wp_loaded', '_wp_cron' ) : ( has_action( 'init', 'wp_cron' ) ? array( 'init', 'wp_cron' ) : null );
+	if ( ! $hook ) {
+		return;
+	}
+	remove_action( $hook[0], $hook[1], has_action( $hook[0], $hook[1] ) );
+	add_action( 'shutdown', function () use ( $finish, $hook ) {
+		// Nur bei fertig ausgegebenen Seiten vorzeitig beenden (nicht bei Weiterleitungen, Downloads o. Ä.).
+		if ( did_action( 'admin_footer' ) || did_action( 'login_footer' ) ) {
+			call_user_func( $finish );
+		}
+		call_user_func( $hook[1] );
+	}, PHP_INT_MAX );
+}, 0 );
+
+/**
+ * WP Fastest Cache hängt im Backend an seine CSS/JS-Dateien bei jedem Aufruf die aktuelle Zeit als Version
+ * (?ver=<Zeitstempel>), dadurch lädt der Browser sie jedes Mal neu. Feste Version = Browser-Cache greift.
+ */
+add_filter( 'style_loader_src', 'tm_admin_wpfc_ver', 20 );
+add_filter( 'script_loader_src', 'tm_admin_wpfc_ver', 20 );
+function tm_admin_wpfc_ver( $src ) {
+	if ( is_admin() && false !== strpos( $src, '/plugins/wp-fastest-cache/' ) && preg_match( '/[?&]ver=\d{9,}/', $src ) ) {
+		$file = WP_PLUGIN_DIR . '/' . preg_replace( '~^.*/plugins/|\?.*$~', '', $src );
+		$src  = preg_replace( '/([?&]ver=)\d{9,}/', '${1}' . ( is_file( $file ) ? filemtime( $file ) : 'wpfc' ), $src );
+	}
+	return $src;
+}
+
 /** Weniger Revisionen in der Datenbank. */
 add_filter( 'wp_revisions_to_keep', function ( $num, $post ) {
 	return in_array( $post->post_type, array( TM_PT, 'tm_firma' ), true ) ? 0 : 5;

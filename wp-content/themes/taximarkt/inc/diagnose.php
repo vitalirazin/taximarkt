@@ -114,6 +114,12 @@ function tm_diagnose_page() {
 	$t = microtime( true );
 	$r = wp_remote_get( home_url( '/wp-cron.php?doing_wp_cron=0' ), array( 'timeout' => 15, 'blocking' => true, 'sslverify' => false ) );
 	$rows['Loopback wp-cron.php'] = round( ( microtime( true ) - $t ) * 1000 ) . ' ms, ' . ( is_wp_error( $r ) ? $r->get_error_message() : wp_remote_retrieve_response_code( $r ) );
+	// So lange blockiert das Anstoßen von WP-Cron (nicht blockierend, wie WordPress es macht) die Seite.
+	$t = microtime( true );
+	wp_remote_post( home_url( '/wp-cron.php?doing_wp_cron=0' ), array( 'timeout' => 0.01, 'blocking' => false, 'sslverify' => false ) );
+	$rows['Cron-Anstoß blockiert'] = round( ( microtime( true ) - $t ) * 1000 ) . ' ms';
+	$rows['Antwort vorzeitig senden'] = function_exists( 'fastcgi_finish_request' ) ? 'fastcgi_finish_request' : ( function_exists( 'litespeed_finish_request' ) ? 'litespeed_finish_request' : 'nicht möglich' );
+	$rows['WordPress']               = get_bloginfo( 'version' ) . ', Cron-Hook: ' . ( has_action( 'wp_loaded', '_wp_cron' ) ? 'wp_loaded/_wp_cron' : ( has_action( 'init', 'wp_cron' ) ? 'init/wp_cron' : '?' ) );
 
 	echo '<div class="wrap"><h1>Taximarkt-Diagnose</h1><table class="widefat striped" id="tm-diag"><tbody>';
 	foreach ( $rows as $k => $v ) {
