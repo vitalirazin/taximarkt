@@ -64,31 +64,40 @@ add_filter( 'heartbeat_settings', function ( $s ) {
 /* ------------------------------------------------- Backend schneller (nur Admin/Login) */
 
 /**
- * WP-Cron im Backend und auf der Login-Seite erst anstoßen, nachdem die Seite ausgeliefert ist.
- * Das Anstoßen (Aufruf der eigenen wp-cron.php) blockiert auf IONOS bis zu ~1 s pro Seitenaufruf.
- * Besucherseiten bleiben unverändert.
+ * WP-Cron im Backend und auf der Login-Seite nicht vom Server anstoßen lassen, sondern vom Browser
+ * nach dem Laden der Seite. Der serverseitige Anstoß (Aufruf der eigenen wp-cron.php) blockiert auf
+ * IONOS jeden betroffenen Seitenaufruf um ~0,7–1 s; ein vorzeitiges Beenden der Antwort
+ * (fastcgi_finish_request) gibt es dort nicht. Fällige Aufgaben laufen genauso, nur ohne Wartezeit.
+ * Admin-Ajax (z. B. Heartbeat) und Besucherseiten bleiben unverändert.
  */
 add_action( 'init', function () {
 	$login = isset( $GLOBALS['pagenow'] ) && 'wp-login.php' === $GLOBALS['pagenow'];
-	if ( ! ( is_admin() || $login ) || wp_doing_ajax() || wp_doing_cron() ) {
+	if ( ! ( is_admin() || $login ) || wp_doing_ajax() || wp_doing_cron() || ( defined( 'DISABLE_WP_CRON' ) && DISABLE_WP_CRON ) ) {
 		return;
 	}
-	$finish = function_exists( 'fastcgi_finish_request' ) ? 'fastcgi_finish_request' : ( function_exists( 'litespeed_finish_request' ) ? 'litespeed_finish_request' : '' );
-	if ( '' === $finish ) {
-		return;
-	}
-	$hook = has_action( 'wp_loaded', '_wp_cron' ) ? array( 'wp_loaded', '_wp_cron' ) : ( has_action( 'init', 'wp_cron' ) ? array( 'init', 'wp_cron' ) : null );
-	if ( ! $hook ) {
-		return;
-	}
-	remove_action( $hook[0], $hook[1], has_action( $hook[0], $hook[1] ) );
-	add_action( 'shutdown', function () use ( $finish, $hook ) {
-		// Nur bei fertig ausgegebenen Seiten vorzeitig beenden (nicht bei Weiterleitungen, Downloads o. Ä.).
-		if ( did_action( 'admin_footer' ) || did_action( 'login_footer' ) ) {
-			call_user_func( $finish );
+	foreach ( array( array( 'init', 'wp_cron' ), array( 'wp_loaded', '_wp_cron' ) ) as $h ) {
+		$prio = has_action( $h[0], $h[1] );
+		if ( false !== $prio ) {
+			remove_action( $h[0], $h[1], $prio );
 		}
-		call_user_func( $hook[1] );
-	}, PHP_INT_MAX );
+	}
+	$print = function () {
+		$crons = _get_cron_array();
+		$first = is_array( $crons ) && $crons ? (int) array_key_first( $crons ) : 0;
+		if ( ! $first || $first > time() ) {
+			return; // nichts fällig
+		}
+		$lock = (float) get_transient( 'doing_cron' );
+		if ( $lock && $lock + WP_CRON_LOCK_TIMEOUT > microtime( true ) ) {
+			return; // läuft gerade
+		}
+		printf(
+			'<script>window.addEventListener("load",function(){setTimeout(function(){fetch(%s,{method:"POST",credentials:"omit",keepalive:true}).catch(function(){})},300)});</script>' . "\n",
+			wp_json_encode( site_url( 'wp-cron.php' ) )
+		);
+	};
+	add_action( 'admin_print_footer_scripts', $print, 99 );
+	add_action( 'login_footer', $print, 99 );
 }, 0 );
 
 /**
