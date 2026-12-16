@@ -114,6 +114,19 @@ function tm_admin_wpfc_ver( $src ) {
 	return $src;
 }
 
+/**
+ * WP Fastest Cache: Preload nur alle 30 statt alle 5 Minuten (das Plugin bietet dafür keine Einstellung;
+ * „everyfiveminute“ wird nur von WPFC benutzt). Weniger Hintergrundlast auf dem Server,
+ * die Plugin-Einstellungen selbst bleiben unverändert.
+ */
+add_filter( 'cron_schedules', function ( $s ) {
+	if ( isset( $s['everyfiveminute'] ) ) {
+		$s['everyfiveminute']['interval'] = 30 * MINUTE_IN_SECONDS;
+		$s['everyfiveminute']['display']  = 'Alle 30 Minuten (Taximarkt)';
+	}
+	return $s;
+}, 99 );
+
 /** Weniger Revisionen in der Datenbank. */
 add_filter( 'wp_revisions_to_keep', function ( $num, $post ) {
 	return in_array( $post->post_type, array( TM_PT, 'tm_firma' ), true ) ? 0 : 5;
