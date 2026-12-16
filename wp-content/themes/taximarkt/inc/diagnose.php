@@ -10,8 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /* ------------------------------------------------------------ Zeitmessung */
 
 if ( isset( $_GET['tm_profile'] ) ) { // phpcs:ignore
-	$GLOBALS['tm_prof'] = array( 'marks' => array( 'theme geladen' => microtime( true ) ), 'http' => array(), 'q' => 0, 'qt' => 0.0 );
-	foreach ( array( 'after_setup_theme', 'init', 'wp_loaded', 'wp', 'template_redirect', 'wp_head', 'wp_footer' ) as $h ) {
+	$tm_early           = isset( $GLOBALS['tm_prof_early'] ) ? $GLOBALS['tm_prof_early'] : array( 'marks' => array(), 'teile' => array() );
+	$GLOBALS['tm_prof'] = array( 'marks' => $tm_early['marks'] + array( 'theme geladen' => microtime( true ) ), 'http' => array(), 'q' => 0, 'qt' => 0.0 );
+	foreach ( array( 'after_setup_theme', 'init', 'wp_loaded', 'admin_init', 'current_screen', 'admin_head', 'wp', 'template_redirect', 'wp_head', 'admin_footer', 'wp_footer' ) as $h ) {
 		add_action( $h, function () use ( $h ) {
 			$GLOBALS['tm_prof']['marks'][ $h ] = microtime( true );
 		}, -9999 );
@@ -36,6 +37,11 @@ if ( isset( $_GET['tm_profile'] ) ) { // phpcs:ignore
 			$out .= sprintf( "%-18s %6d ms\n", $k, ( $t - $start ) * 1000 );
 		}
 		$out .= sprintf( "%-18s %6d ms\n", 'Ende', ( microtime( true ) - $start ) * 1000 );
+		if ( ! empty( $GLOBALS['tm_prof_early']['teile'] ) ) {
+			$t = $GLOBALS['tm_prof_early']['teile'];
+			arsort( $t );
+			$out .= 'Ladezeit je Teil: ' . implode( ', ', array_map( function ( $k, $v ) { return $k . ' ' . $v . ' ms'; }, array_keys( $t ), $t ) ) . "\n";
+		}
 		$out .= 'DB-Abfragen: ' . $wpdb->num_queries . "\n";
 		$out .= 'Speicher max: ' . round( memory_get_peak_usage() / 1048576, 1 ) . " MB\n";
 		$out .= 'Externe Aufrufe: ' . ( $p['http'] ? "\n  " . implode( "\n  ", $p['http'] ) : 'keine' ) . "\n-->";
