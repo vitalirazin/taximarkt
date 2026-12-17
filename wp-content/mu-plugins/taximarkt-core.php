@@ -43,6 +43,7 @@ foreach ( array(
 	'security',    // REST-User-Enumeration, Header, XML-RPC
 	'admin',       // Metaboxen, Spalten, Moderation, Datenprüfung
 	'kampagnen',   // Kampagnen-Links /go/<code> mit Zähler (ohne personenbezogene Daten)
+	'adminbar',    // Besucher-Zähler (Koko) in der Admin-Leiste, nur für Administratoren
 ) as $tm_file ) {
 	$tm_t = microtime( true );
 	require_once TM_CORE_DIR . 'inc/' . $tm_file . '.php';
