@@ -94,6 +94,20 @@ legend{padding:0;margin-bottom:6px;font-size:13.5px;font-weight:500}
 /* Sprachwahl: auffälliger Button, Liste als Dialog, Hinweis für neue Besucher */
 .lang-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
 .lang-btn:hover{background:var(--y1)}
+.lang-btn,.icon-btn.lang-ic{position:relative;overflow:hidden;isolation:isolate}
+.lang-bg{position:absolute;inset:0;opacity:.2;z-index:-1;pointer-events:none}
+.lang-bg:empty{display:none}
+.lang-bg svg{display:block;width:100%;height:100%}
+.lang-txt{position:relative}
+.fl{display:inline-flex;align-items:center;justify-content:center;flex:none;width:24px;height:16px;border-radius:2px;overflow:hidden;box-shadow:0 0 0 1px rgba(17,20,24,.18)}
+.fl svg{display:block;width:24px;height:16px}
+.fl.ph{box-shadow:none;color:var(--sec)}
+.fl.ph svg{width:18px;height:18px}
+.lang-flag{display:inline-flex;flex:none}
+.icon-btn.lang-ic .lang-flag{margin:auto}
+.lang-list .nm{flex:1;min-width:0}
+.lang-list button{justify-content:flex-start}
+.lang-list .ck{margin-left:auto}
 .hd-lang .lang-btn{min-height:34px;padding:0 13px;font-size:13px}
 .dr-lang .lang-btn{width:100%;justify-content:center;min-height:48px;font-size:16px;background:var(--y1)}
 .icon-btn.lang-ic{display:none;border-color:var(--ink);background:var(--y1)}

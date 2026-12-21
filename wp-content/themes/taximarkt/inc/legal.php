@@ -82,11 +82,59 @@ function tm_lang_active() {
 /** Beschriftung des Sprach-Buttons: dreisprachig, damit er auch ohne Deutschkenntnisse auffällt. */
 const TM_LANG_LABEL = 'Sprache / Язык / Dil';
 
+/** Punkte eines Sterns (für Türkei und Kurdistan). */
+function tm_flag_star( $cx, $cy, $r_out, $r_in, $n, $rot ) {
+	$pts = array();
+	for ( $i = 0; $i < $n * 2; $i++ ) {
+		$rad   = ( $i % 2 ) ? $r_in : $r_out;
+		$a     = deg2rad( $rot + $i * 180 / $n );
+		$pts[] = round( $cx + $rad * cos( $a ), 2 ) . ',' . round( $cy + $rad * sin( $a ), 2 );
+	}
+	return implode( ' ', $pts );
+}
+
+/** Kleine Flagge als SVG (24 × 16, keine Emojis). Leer, wenn es für die Sprache keine passende Flagge gibt. */
+function tm_flag_svg( $code ) {
+	$o = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="16" viewBox="0 0 24 16" aria-hidden="true" focusable="false">';
+	switch ( $code ) {
+		case 'de':
+			$b = '<rect width="24" height="5.34" fill="#000"/><rect y="5.33" width="24" height="5.34" fill="#D00"/><rect y="10.66" width="24" height="5.34" fill="#FFCE00"/>';
+			break;
+		case 'ru':
+			$b = '<rect width="24" height="5.34" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#0039A6"/><rect y="10.66" width="24" height="5.34" fill="#D52B1E"/>';
+			break;
+		case 'uk':
+			$b = '<rect width="24" height="8" fill="#0057B7"/><rect y="8" width="24" height="8" fill="#FFD700"/>';
+			break;
+		case 'tr':
+			$b = '<rect width="24" height="16" fill="#E30A17"/><circle cx="9" cy="8" r="4.2" fill="#fff"/><circle cx="10.3" cy="8" r="3.4" fill="#E30A17"/><polygon points="' . tm_flag_star( 14.4, 8, 2.4, 0.96, 5, -18 ) . '" fill="#fff"/>';
+			break;
+		case 'pl':
+			$b = '<rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#DC143C"/>';
+			break;
+		case 'en':
+			$b = '<rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.1"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5.4"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3.2"/>';
+			break;
+		case 'ku':
+			$b = '<rect width="24" height="5.34" fill="#ED2024"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#278E43"/><polygon points="' . tm_flag_star( 12, 8, 4.3, 3, 21, -90 ) . '" fill="#FEBD11"/>';
+			break;
+		default:
+			return '';
+	}
+	return $o . $b . '</svg>';
+}
+
+/** Flaggen-Feld: Flagge, sonst neutrales Globus-Symbol (Arabisch, Dari, Spanisch: keine eindeutige Flagge in der Auswahl). */
+function tm_flag_html( $code ) {
+	$svg = tm_flag_svg( $code );
+	return $svg ? '<span class="fl">' . $svg . '</span>' : '<span class="fl ph">' . tm_icon( 'globe', 18 ) . '</span>';
+}
+
 /** Knopf, der die Sprachliste öffnet (Kopfzeile, Menü). Die Liste selbst steht einmal im Footer. */
 function tm_lang_switcher_gt( $class ) {
 	return '<div class="' . esc_attr( $class ) . ' tm-lang notranslate">'
 		. '<button type="button" class="lang-btn notranslate" data-lang-open aria-haspopup="dialog" aria-controls="lang-dlg">'
-		. tm_icon( 'globe', 20 ) . '<span>' . esc_html( TM_LANG_LABEL ) . '</span></button>'
+		. '<span class="lang-bg" data-lang-bg aria-hidden="true">' . tm_flag_svg( 'de' ) . '</span><span class="lang-flag" data-lang-flag aria-hidden="true">' . tm_flag_html( 'de' ) . '</span><span class="lang-txt">' . esc_html( TM_LANG_LABEL ) . '</span></button>'
 		. '<a class="tm-lang-note" href="' . esc_url( tm_url( 'datenschutz' ) . '#uebersetzung' ) . '">Übersetzung durch Google</a>'
 		. '</div>';
 }
@@ -96,7 +144,7 @@ function tm_lang_icon_button() {
 	if ( ! tm_lang_active() ) {
 		return '';
 	}
-	return '<button type="button" class="icon-btn lang-ic notranslate" data-lang-open aria-haspopup="dialog" aria-controls="lang-dlg" aria-label="' . esc_attr( TM_LANG_LABEL ) . '">' . tm_icon( 'globe', 22 ) . '</button>';
+	return '<button type="button" class="icon-btn lang-ic notranslate" data-lang-open aria-haspopup="dialog" aria-controls="lang-dlg" aria-label="' . esc_attr( TM_LANG_LABEL ) . '"><span class="lang-bg" data-lang-bg aria-hidden="true">' . tm_flag_svg( 'de' ) . '</span><span class="lang-flag" data-lang-flag aria-hidden="true">' . tm_flag_html( 'de' ) . '</span></button>';
 }
 
 /** Frage des Hinweises in der jeweiligen Sprache: Frage, Ja, Nein. */
@@ -126,7 +174,7 @@ add_action( 'wp_footer', function () {
 	echo '<div class="lang-hd"><h2 id="lang-t">' . esc_html( TM_LANG_LABEL ) . '</h2><button type="button" class="icon-btn" data-lang-close aria-label="Schließen / Закрыть / Kapat">' . tm_icon( 'x', 20 ) . '</button></div>';
 	echo '<ul class="lang-list">';
 	foreach ( tm_lang_list() as $code => $name ) {
-		echo '<li><button type="button" data-lang="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '" aria-current="false"><span dir="ltr">' . esc_html( $name ) . '</span><span class="ck">' . tm_icon( 'check', 22 ) . '</span></button></li>';
+		echo '<li><button type="button" data-lang="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '" aria-current="false">' . tm_flag_html( $code ) . '<span class="nm" dir="ltr">' . esc_html( $name ) . '</span><span class="ck">' . tm_icon( 'check', 22 ) . '</span></button></li>';
 	}
 	echo '</ul>';
 	echo '<p class="lang-foot"><a class="tm-lang-note" href="' . esc_url( tm_url( 'datenschutz' ) . '#uebersetzung' ) . '">Übersetzung durch Google</a></p>';

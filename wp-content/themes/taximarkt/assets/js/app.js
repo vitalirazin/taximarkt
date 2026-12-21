@@ -482,6 +482,16 @@
 		if (langs.indexOf(cur) < 0) { cur = DEF; }
 		var markLang = function (l) {
 			langItems.forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+			// Knopf: Flagge der gewählten Sprache (24 × 16) und blass als Hintergrund
+			var it = langItems.filter(function (b) { return b.getAttribute('data-lang') === l; })[0];
+			var fl = it && it.querySelector('.fl');
+			if (fl) {
+				var svg = fl.querySelector('svg');
+				$$('[data-lang-flag]').forEach(function (e) { e.innerHTML = fl.outerHTML; });
+				$$('[data-lang-bg]').forEach(function (e) {
+					e.innerHTML = fl.classList.contains('ph') || !svg ? '' : svg.outerHTML.replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+				});
+			}
 		};
 		var closeDlg = function () { if (langDlg.close) { langDlg.close(); } else { langDlg.removeAttribute('open'); } };
 		var chooseLang = function (l) {
