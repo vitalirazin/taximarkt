@@ -73,26 +73,65 @@ function tm_lang_list() {
 	);
 }
 
-/**
- * Eigene Sprachauswahl statt des GTranslate-Widgets: Beim normalen Aufruf wird nichts von
- * GTranslate oder Google geladen. Erst wenn jemand eine Sprache wählt, lädt assets/js/app.js
- * das Übersetzungsprogramm (cdn.gtranslate.net, Übersetzung durch Google).
- */
+/** Läuft die eigene Sprachauswahl (GTranslate vorhanden, kein TranslatePress)? */
+function tm_lang_active() {
+	return shortcode_exists( 'gtranslate' ) && ! shortcode_exists( 'language-switcher' );
+}
+
+/** Beschriftung des Sprach-Buttons: dreisprachig, damit er auch ohne Deutschkenntnisse auffällt. */
+const TM_LANG_LABEL = 'Sprache / Язык / Dil';
+
+/** Knopf, der die Sprachliste öffnet (Kopfzeile, Menü). Die Liste selbst steht einmal im Footer. */
 function tm_lang_switcher_gt( $class ) {
-	static $n = 0;
-	$n++;
-	$id   = 'tm-lang-' . $n;
-	$opts = '';
-	foreach ( tm_lang_list() as $code => $name ) {
-		$opts .= '<option value="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '">' . esc_html( $name ) . '</option>';
-	}
 	return '<div class="' . esc_attr( $class ) . ' tm-lang notranslate">'
-		. '<label class="sr" for="' . esc_attr( $id ) . '">Sprache wählen</label>'
-		. '<select id="' . esc_attr( $id ) . '" class="notranslate" data-tm-lang>' . $opts . '</select>'
+		. '<button type="button" class="lang-btn notranslate" data-lang-open aria-haspopup="dialog" aria-controls="lang-dlg">'
+		. tm_icon( 'globe', 20 ) . '<span>' . esc_html( TM_LANG_LABEL ) . '</span></button>'
 		. '<a class="tm-lang-note" href="' . esc_url( tm_url( 'datenschutz' ) . '#uebersetzung' ) . '">Übersetzung durch Google</a>'
 		. '</div>';
 }
 
+/** Nur das Globus-Symbol (mobile Kopfzeile, Tipp-Fläche 44 px). */
+function tm_lang_icon_button() {
+	if ( ! tm_lang_active() ) {
+		return '';
+	}
+	return '<button type="button" class="icon-btn lang-ic notranslate" data-lang-open aria-haspopup="dialog" aria-controls="lang-dlg" aria-label="' . esc_attr( TM_LANG_LABEL ) . '">' . tm_icon( 'globe', 22 ) . '</button>';
+}
+
+/** Frage des Hinweises in der jeweiligen Sprache: Frage, Ja, Nein. */
+function tm_lang_ask_texts() {
+	return array(
+		'en'    => array( 'Show this page in English?', 'Yes', 'No' ),
+		'ru'    => array( 'Показать эту страницу на русском?', 'Да', 'Нет' ),
+		'tr'    => array( 'Bu sayfa Türkçe gösterilsin mi?', 'Evet', 'Hayır' ),
+		'fa-AF' => array( 'این صفحه به دری نمایش داده شود؟', 'بله', 'نخیر' ),
+		'ar'    => array( 'هل تريد عرض هذه الصفحة بالعربية؟', 'نعم', 'لا' ),
+		'es'    => array( '¿Mostrar esta página en español?', 'Sí', 'No' ),
+		'pl'    => array( 'Wyświetlić tę stronę po polsku?', 'Tak', 'Nie' ),
+		'ku'    => array( 'Ev rûpel bi kurdî were nîşandan?', 'Erê', 'Na' ),
+	);
+}
+
+/**
+ * Sprachliste (Dialog) und Hinweis für neue Besucher, einmal im Footer. Beides ist reines HTML ohne
+ * Google; der Hinweis erscheint nur per JavaScript, wenn die Browsersprache nicht Deutsch ist.
+ */
+add_action( 'wp_footer', function () {
+	if ( ! tm_lang_active() ) {
+		return;
+	}
+	echo '<dialog class="lang-dlg notranslate" id="lang-dlg" data-lang-dlg aria-labelledby="lang-t">';
+	echo '<div class="lang-hd"><h2 id="lang-t">' . esc_html( TM_LANG_LABEL ) . '</h2><button type="button" class="icon-btn" data-lang-close aria-label="Schließen / Закрыть / Kapat">' . tm_icon( 'x', 20 ) . '</button></div>';
+	echo '<ul class="lang-list">';
+	foreach ( tm_lang_list() as $code => $name ) {
+		echo '<li><button type="button" data-lang="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '" aria-current="false"><span dir="auto">' . esc_html( $name ) . '</span><span class="ck">' . tm_icon( 'check', 22 ) . '</span></button></li>';
+	}
+	echo '</ul>';
+	echo '<p class="lang-foot"><a class="tm-lang-note" href="' . esc_url( tm_url( 'datenschutz' ) . '#uebersetzung' ) . '">Übersetzung durch Google</a></p>';
+	echo '</dialog>';
+	echo '<div class="lang-ask notranslate" data-lang-ask hidden role="region" aria-label="' . esc_attr( TM_LANG_LABEL ) . '" data-texts="' . esc_attr( wp_json_encode( tm_lang_ask_texts() ) ) . '">'
+		. '<p data-ask-q></p><div class="lang-ask-btns"><button type="button" class="btn pri" data-ask-yes></button><button type="button" class="btn" data-ask-no></button></div></div>';
+}, 20 );
 /* ---------------------------------------------------------- Sortierhinweis */
 
 /** Link „So sortieren wir Anzeigen“ unter Anzeigenlisten (Transparenz nach § 5b UWG). */

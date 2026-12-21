@@ -84,6 +84,7 @@ $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column
 			<input id="hd-q" name="q" type="search" placeholder="Taxi, Job, Werkstatt …" enterkeyhint="search" value="<?php echo esc_attr( tm_search_args()['q'] ); ?>">
 		</form>
 		<div class="hd-act">
+			<?php echo tm_lang_icon_button(); // phpcs:ignore ?>
 			<a class="icon-btn" href="<?php echo esc_url( tm_url( 'anzeigen' ) ); ?>" aria-label="Anzeigen durchsuchen"><?php echo tm_icon( 'search', 18 ); // phpcs:ignore ?></a>
 			<a class="icon-btn" href="<?php echo esc_url( tm_url( 'konto', 'favourites' ) ); ?>" aria-label="Merkliste, <?php echo (int) $tm_favs; ?> Einträge" rel="nofollow"><?php echo tm_icon( 'heart', 18 ); // phpcs:ignore ?><span class="cnt" data-fav-count<?php echo $tm_favs ? '' : ' hidden'; ?>><?php echo (int) $tm_favs; ?></span></a>
 			<?php if ( $tm_logged ) : ?>

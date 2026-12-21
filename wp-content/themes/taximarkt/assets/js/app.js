@@ -460,10 +460,13 @@
 	});
 
 	/* ---------- Sprachwahl: Übersetzung (GTranslate/Google) erst nach Auswahl laden ---------- */
-	var langSel = $$('[data-tm-lang]');
-	if (langSel.length) {
+	var langDlg = $('[data-lang-dlg]');
+	if (langDlg) {
 		var DEF = 'de';
-		var langs = langSel[0] ? Array.prototype.map.call(langSel[0].options, function (o) { return o.value; }) : [DEF];
+		var langItems = $$('[data-lang]', langDlg);
+		var langs = langItems.map(function (b) { return b.getAttribute('data-lang'); });
+		var getCk = function (n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; };
+		var setCk = function (n, v) { document.cookie = n + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); };
 		var loadGt = function (cb) {
 			if (window.__GT && window.__GT.translator) { if (cb) { cb(); } return; }
 			if (!window.tmGtScript) {
@@ -477,18 +480,51 @@
 		var cur = DEF;
 		try { var st = JSON.parse(localStorage.getItem('__GT_TRANSLATE_LANGS')); if (st && typeof st.tgtLang === 'string') { cur = st.tgtLang; } } catch (e) { /* leer */ }
 		if (langs.indexOf(cur) < 0) { cur = DEF; }
-		langSel.forEach(function (s) {
-			s.value = cur;
-			s.addEventListener('change', function () {
-				var l = s.value;
-				langSel.forEach(function (x) { x.value = l; });
-				loadGt(function () { window.__GT.translator.translate(DEF, l); });
+		var markLang = function (l) {
+			langItems.forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-lang') === l ? 'true' : 'false'); });
+		};
+		var closeDlg = function () { if (langDlg.close) { langDlg.close(); } else { langDlg.removeAttribute('open'); } };
+		var chooseLang = function (l) {
+			cur = l;
+			markLang(l);
+			setCk('tm_lang_ask', '1');
+			closeDlg();
+			if (l === DEF && !window.tmGtScript) { return; }
+			loadGt(function () { window.__GT.translator.translate(DEF, l); });
+		};
+		markLang(cur);
+		$$('[data-lang-open]').forEach(function (b) {
+			b.addEventListener('click', function () {
+				if (langDlg.showModal) { if (!langDlg.open) { langDlg.showModal(); } } else { langDlg.setAttribute('open', ''); }
+				var on = $('[aria-current="true"]', langDlg); if (on) { on.focus(); }
 			});
 		});
+		$$('[data-lang-close]', langDlg).forEach(function (b) { b.addEventListener('click', closeDlg); });
+		langDlg.addEventListener('click', function (e) { if (e.target === langDlg) { closeDlg(); } });
+		langItems.forEach(function (b) { b.addEventListener('click', function () { chooseLang(b.getAttribute('data-lang')); }); });
 		// Früher gewählte Sprache: Übersetzung beim Weiterklicken fortsetzen.
 		if (cur !== DEF) { loadGt(); }
-	}
 
+		// Einmaliger Hinweis, wenn die Browsersprache nicht Deutsch ist. Kein Auto-Wechsel, Entscheidung wird per Cookie gemerkt.
+		var ask = $('[data-lang-ask]');
+		if (ask && cur === DEF && !getCk('tm_lang_ask')) {
+			var nl = String((navigator.languages && navigator.languages[0]) || navigator.language || DEF).toLowerCase();
+			var base = nl.split('-')[0];
+			var want = base === 'fa' ? 'fa-AF' : base;
+			var texts = {};
+			try { texts = JSON.parse(ask.getAttribute('data-texts') || '{}'); } catch (e2) { /* leer */ }
+			if (want !== DEF && langs.indexOf(want) >= 0 && texts[want]) {
+				$('[data-ask-q]', ask).textContent = texts[want][0];
+				$('[data-ask-yes]', ask).textContent = texts[want][1];
+				$('[data-ask-no]', ask).textContent = texts[want][2];
+				ask.setAttribute('lang', want);
+				ask.setAttribute('dir', (want === 'ar' || want === 'fa-AF') ? 'rtl' : 'ltr');
+				ask.hidden = false;
+				$('[data-ask-yes]', ask).addEventListener('click', function () { ask.hidden = true; chooseLang(want); });
+				$('[data-ask-no]', ask).addEventListener('click', function () { ask.hidden = true; setCk('tm_lang_ask', '1'); });
+			}
+		}
+	}
 	/* ---------- Werbeanfrage: Firmenname + Unternehmer-Bestätigung nur für B2B-Formate ---------- */
 	$$('[data-werben-form]').forEach(function (f) {
 		var sel = $('[data-werbeform]', f), firma = $('input[name="firma"]', f), req = $('[data-req]', f), unt = $('[data-unternehmer]', f);
