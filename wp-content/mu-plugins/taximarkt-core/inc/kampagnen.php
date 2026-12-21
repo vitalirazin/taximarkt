@@ -61,6 +61,20 @@ function tm_kamp_url( $code ) {
 	return home_url( '/go/' . $code );
 }
 
+/** Ziele je Code (Code => interner Pfad, z. B. /news/p-schein-hamburg/). Ohne Eintrag: Startseite. */
+const TM_KAMP_TARGETS = 'tm_kampagnen_ziele';
+
+function tm_kamp_target( $code ) {
+	$t = (array) get_option( TM_KAMP_TARGETS, array() );
+	$p = isset( $t[ $code ] ) ? (string) $t[ $code ] : '';
+	return tm_kamp_valid_path( $p ) ? home_url( $p ) : home_url( '/' );
+}
+
+/** Nur interne Pfade: beginnt mit genau einem „/“, keine Doppelpunkte oder Leerzeichen. */
+function tm_kamp_valid_path( $p ) {
+	return '' !== $p && (bool) preg_match( '#^/(?!/)[A-Za-z0-9\-._~%/]*$#', $p );
+}
+
 /** Bots, Crawler, Link-Vorschauen und Werkzeuge erkennen (werden nicht gezählt). */
 function tm_kamp_is_bot( $ua ) {
 	if ( '' === trim( $ua ) ) {
@@ -89,7 +103,7 @@ add_action( 'init', function () {
 	}
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex, nofollow' );
-	wp_safe_redirect( home_url( '/' ), 302, 'Taximarkt' );
+	wp_safe_redirect( tm_kamp_target( $code ), 302, 'Taximarkt' );
 	exit;
 }, 0 );
 
@@ -123,6 +137,12 @@ add_action( 'admin_post_tm_kamp_add', function () {
 		} else {
 			$codes[ $code ] = current_time( 'Y-m-d' );
 			update_option( TM_KAMP_OPTION, $codes, false );
+			$ziel = trim( (string) wp_unslash( $_POST['ziel'] ?? '' ) ); // phpcs:ignore
+			if ( '' !== $ziel && tm_kamp_valid_path( $ziel ) ) {
+				$tz          = (array) get_option( TM_KAMP_TARGETS, array() );
+				$tz[ $code ] = $ziel;
+				update_option( TM_KAMP_TARGETS, $tz, false );
+			}
 			$msg = 'added';
 		}
 	}
@@ -189,7 +209,7 @@ function tm_kamp_page() {
 				$url = tm_kamp_url( $code );
 				?>
 				<tr>
-					<td><strong><?php echo esc_html( $code ); ?></strong></td>
+					<td><strong><?php echo esc_html( $code ); ?></strong><?php $tm_z = (array) get_option( TM_KAMP_TARGETS, array() ); if ( ! empty( $tm_z[ $code ] ) ) : ?><br><small style="color:#646970">→ <?php echo esc_html( $tm_z[ $code ] ); ?></small><?php endif; ?></td>
 					<?php foreach ( $v as $n ) : ?>
 						<td style="text-align:right;font-variant-numeric:tabular-nums"><?php echo esc_html( number_format_i18n( $n ) ); ?></td>
 					<?php endforeach; ?>
@@ -223,9 +243,10 @@ function tm_kamp_page() {
 			<?php wp_nonce_field( 'tm_kamp_add' ); ?>
 			<code><?php echo esc_html( home_url( '/go/' ) ); ?></code>
 			<input type="text" name="code" required maxlength="40" pattern="[a-z0-9](?:[a-z0-9\-]{0,38}[a-z0-9])?" placeholder="z. B. messe-2027" title="a–z, 0–9 und Bindestrich" style="width:200px">
+			<input type="text" name="ziel" maxlength="120" placeholder="Ziel (optional), z. B. /news/p-schein-hamburg/" title="Interner Pfad, beginnt mit /. Leer = Startseite" style="width:340px">
 			<button class="button button-primary">Anlegen</button>
 		</form>
-		<p class="description">Codes werden nicht gelöscht, damit die Zahlen erhalten bleiben.</p>
+		<p class="description">Codes werden nicht gelöscht, damit die Zahlen erhalten bleiben. Ohne Ziel führt der Link auf die Startseite, mit Ziel direkt auf die angegebene Seite dieser Website.</p>
 
 		<div id="tm-kamp-preview" style="margin-top:24px"></div>
 	</div>
