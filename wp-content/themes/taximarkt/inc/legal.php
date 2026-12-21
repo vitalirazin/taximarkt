@@ -115,8 +115,11 @@ function tm_flag_svg( $code ) {
 		case 'en':
 			$b = '<rect width="24" height="16" fill="#012169"/><path d="M0 0L24 16M24 0L0 16" stroke="#fff" stroke-width="3.2"/><path d="M0 0L24 16M24 0L0 16" stroke="#C8102E" stroke-width="1.1"/><path d="M12 0V16M0 8H24" stroke="#fff" stroke-width="5.4"/><path d="M12 0V16M0 8H24" stroke="#C8102E" stroke-width="3.2"/>';
 			break;
+		case 'es':
+			$b = '<rect width="24" height="16" fill="#AA151B"/><rect y="4" width="24" height="8" fill="#F1BF00"/>';
+			break;
 		case 'ku':
-			$b = '<rect width="24" height="5.34" fill="#ED2024"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#278E43"/><polygon points="' . tm_flag_star( 12, 8, 4.3, 3, 21, -90 ) . '" fill="#FEBD11"/>';
+			$b ='<rect width="24" height="5.34" fill="#ED2024"/><rect y="5.33" width="24" height="5.34" fill="#fff"/><rect y="10.66" width="24" height="5.34" fill="#278E43"/><polygon points="' . tm_flag_star( 12, 8, 4.3, 3, 21, -90 ) . '" fill="#FEBD11"/>';
 			break;
 		default:
 			return '';
@@ -124,7 +127,7 @@ function tm_flag_svg( $code ) {
 	return $o . $b . '</svg>';
 }
 
-/** Flaggen-Feld: Flagge, sonst neutrales Globus-Symbol (Arabisch, Dari, Spanisch: keine eindeutige Flagge in der Auswahl). */
+/** Flaggen-Feld: Flagge, sonst neutrales Globus-Symbol (Arabisch und Dari: bewusst keine Landesflagge). */
 function tm_flag_html( $code ) {
 	$svg = tm_flag_svg( $code );
 	return $svg ? '<span class="fl">' . $svg . '</span>' : '<span class="fl ph">' . tm_icon( 'globe', 18 ) . '</span>';
