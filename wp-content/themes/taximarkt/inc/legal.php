@@ -124,7 +124,7 @@ add_action( 'wp_footer', function () {
 	echo '<div class="lang-hd"><h2 id="lang-t">' . esc_html( TM_LANG_LABEL ) . '</h2><button type="button" class="icon-btn" data-lang-close aria-label="Schließen / Закрыть / Kapat">' . tm_icon( 'x', 20 ) . '</button></div>';
 	echo '<ul class="lang-list">';
 	foreach ( tm_lang_list() as $code => $name ) {
-		echo '<li><button type="button" data-lang="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '" aria-current="false"><span dir="auto">' . esc_html( $name ) . '</span><span class="ck">' . tm_icon( 'check', 22 ) . '</span></button></li>';
+		echo '<li><button type="button" data-lang="' . esc_attr( $code ) . '" lang="' . esc_attr( $code ) . '" aria-current="false"><span dir="ltr">' . esc_html( $name ) . '</span><span class="ck">' . tm_icon( 'check', 22 ) . '</span></button></li>';
 	}
 	echo '</ul>';
 	echo '<p class="lang-foot"><a class="tm-lang-note" href="' . esc_url( tm_url( 'datenschutz' ) . '#uebersetzung' ) . '">Übersetzung durch Google</a></p>';
