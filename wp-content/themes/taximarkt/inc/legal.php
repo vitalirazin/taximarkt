@@ -68,6 +68,8 @@ function tm_lang_list() {
 		'fa-AF' => 'دری (Dari)',
 		'ar'    => 'العربية',
 		'es'    => 'Español',
+		'pl'    => 'Polski',
+		'ku'    => 'Kurdî (Kurmancî)',
 	);
 }
 
