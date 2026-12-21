@@ -64,6 +64,7 @@ function tm_lang_list() {
 		'de'    => 'Deutsch',
 		'en'    => 'English',
 		'ru'    => 'Русский',
+		'uk'    => 'Українська',
 		'tr'    => 'Türkçe',
 		'fa-AF' => 'دری (Dari)',
 		'ar'    => 'العربية',
@@ -103,6 +104,7 @@ function tm_lang_ask_texts() {
 	return array(
 		'en'    => array( 'Show this page in English?', 'Yes', 'No' ),
 		'ru'    => array( 'Показать эту страницу на русском?', 'Да', 'Нет' ),
+		'uk'    => array( 'Показати цю сторінку українською?', 'Так', 'Ні' ),
 		'tr'    => array( 'Bu sayfa Türkçe gösterilsin mi?', 'Evet', 'Hayır' ),
 		'fa-AF' => array( 'این صفحه به دری نمایش داده شود؟', 'بله', 'نخیر' ),
 		'ar'    => array( 'هل تريد عرض هذه الصفحة بالعربية؟', 'نعم', 'لا' ),
