@@ -38,6 +38,14 @@
 
 	/* ---------- Spam-Schutz: Zeitstempel für Gäste-Formulare ---------- */
 	$$('[data-tm-time]').forEach(function (i) { i.value = Math.floor(Date.now() / 1000); });
+	var tmLoad = Date.now();
+	document.addEventListener('submit', function (e) {
+		var f = e.target;
+		if (!f.querySelector || !f.querySelector('[data-tm-time]')) { return; }
+		var d = f.querySelector('input[name="tm_d"]');
+		if (!d) { d = document.createElement('input'); d.type = 'hidden'; d.name = 'tm_d'; f.appendChild(d); }
+		d.value = Math.floor((Date.now() - tmLoad) / 1000); // Ausfüllzeit, unabhängig von der Uhr des Geräts
+	}, true);
 
 	/* ---------- Mega-Menüs: nur eines offen, schließen bei Klick außerhalb / Esc ---------- */
 	var megas = $$('details[data-mega]');

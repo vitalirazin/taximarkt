@@ -338,7 +338,7 @@ function tm_newsletter_box() {
 	?>
 	<section class="wrap mt48" aria-labelledby="nl-h">
 		<div class="box" style="background:var(--soft);display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between">
-			<div style="flex:1 1 320px"><h2 id="nl-h" style="font-size:20px">Taxi-Briefing</h2><p class="sec mt8">Der wöchentliche Branchen-Überblick: News, neue Top-Anzeigen und Praxiswissen. Jeden Freitag, kostenlos.</p></div>
+			<div style="flex:1 1 320px"><h2 id="nl-h" style="font-size:20px">Taxi-Briefing</h2><p class="sec mt8">Der wöchentliche Branchen-Überblick: News, neue Top-Anzeigen und Praxiswissen. Regelmäßig, kostenlos. Abmeldung jederzeit.</p></div>
 			<form method="post" style="flex:1 1 460px" class="stack">
 				<input type="hidden" name="tm_action" value="newsletter"><?php echo tm_guest_fields(); // phpcs:ignore ?>
 				<div class="row" style="align-items:flex-end;gap:8px">
@@ -346,7 +346,7 @@ function tm_newsletter_box() {
 					<label class="f" style="flex:1 1 150px">Ich bin<select class="in" name="rolle"><option>Unternehmer/in</option><option>selbstständig</option><option>Fahrer/in</option><option>Dienstleister/in</option></select></label>
 					<button class="btn pri" style="flex:0 0 auto">Abonnieren</button>
 				</div>
-				<label class="chk" style="font-size:12.5px;color:var(--sec)"><input type="checkbox" name="consent" value="1" required>Ich möchte den Newsletter erhalten und habe die <a href="<?php echo esc_url( tm_url( 'datenschutz' ) ); ?>">Datenschutzerklärung</a> gelesen. Abmeldung jederzeit.</label>
+				<label class="chk" style="font-size:12.5px;color:var(--sec)"><input type="checkbox" name="consent" value="1" required><span><?php echo tm_nl_consent_html(); // phpcs:ignore ?></span></label>
 			</form>
 		</div>
 	</section>
