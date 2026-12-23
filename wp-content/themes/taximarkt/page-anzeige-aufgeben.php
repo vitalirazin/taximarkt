@@ -250,7 +250,7 @@ $tm_status = $tm_id ? get_post_status( $tm_id ) : '';
 		</section>
 
 		<?php if ( ! $tm_id ) : ?>
-			<label class="chk"><input type="checkbox" name="agb" value="1" required<?php checked( ! empty( $tm_d['agb'] ) ); ?>>Ich akzeptiere die <a href="<?php echo esc_url( tm_url( 'nutzung' ) ); ?>" target="_blank">Nutzungsbedingungen</a>. Ich biete nur an, was ich anbieten darf (bei Betriebsanteilen: Zustimmung der Genehmigungsbehörde).</label>
+			<label class="chk"><input type="checkbox" name="agb" value="1" required<?php checked( ! empty( $tm_d['agb'] ) ); ?>><span>Ich akzeptiere die <a href="<?php echo esc_url( tm_url( 'nutzung' ) ); ?>" target="_blank">Nutzungsbedingungen</a>. Ich biete nur an, was ich anbieten darf (bei Betriebsanteilen: Zustimmung der Genehmigungsbehörde).</span></label>
 		<?php endif; ?>
 		<div class="row">
 			<button class="btn pri none"><?php echo $tm_id ? 'Änderungen speichern' : 'Anzeige absenden'; ?></button>

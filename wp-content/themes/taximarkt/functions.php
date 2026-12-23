@@ -23,6 +23,7 @@ require_once __DIR__ . '/inc/legal.php';
 require_once __DIR__ . '/inc/top.php';
 require_once __DIR__ . '/inc/genehmigung.php';
 require_once __DIR__ . '/inc/diagnose.php';
+require_once __DIR__ . '/inc/weiterleitungen.php';
 require_once __DIR__ . '/inc/cache.php';
 require_once __DIR__ . '/inc/images.php';
 require_once __DIR__ . '/inc/orte.php';

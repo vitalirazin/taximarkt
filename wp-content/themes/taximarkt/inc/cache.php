@@ -141,7 +141,7 @@ function tm_cache_all_urls() {
 	}
 	$urls = array_filter( array_unique( $urls ), function ( $u ) {
 		$p = tm_cache_path( $u );
-		return $p && false === strpos( $p, '/mein-konto/' ) && false === strpos( $p, '/anzeige-aufgeben/' );
+		return $p && ! in_array( trim( basename( $p ), '/' ), TM_ALTE_SEITEN, true ) && false === strpos( $p, '/mein-konto/' ) && false === strpos( $p, '/anzeige-aufgeben/' );
 	} );
 	return array_values( $urls );
 }
