@@ -338,7 +338,7 @@ function tm_newsletter_box() {
 	?>
 	<section class="wrap mt48" aria-labelledby="nl-h">
 		<div class="box" style="background:var(--soft);display:flex;flex-wrap:wrap;gap:20px 40px;justify-content:space-between">
-			<div style="flex:1 1 320px"><h2 id="nl-h" style="font-size:20px">Taxi-Briefing</h2><p class="sec mt8">Der wöchentliche Branchen-Überblick: News, neue Top-Anzeigen und Praxiswissen. Regelmäßig, kostenlos. Abmeldung jederzeit.</p></div>
+			<div style="flex:1 1 320px"><h2 id="nl-h" style="font-size:20px">Taxi-Briefing</h2><p class="sec mt8">Der Branchen-Überblick: News, neue Top-Anzeigen und Praxiswissen. Regelmäßig, kostenlos. Abmeldung jederzeit.</p></div>
 			<form method="post" style="flex:1 1 460px" class="stack">
 				<input type="hidden" name="tm_action" value="newsletter"><?php echo tm_guest_fields(); // phpcs:ignore ?>
 				<div class="row" style="align-items:flex-end;gap:8px">
