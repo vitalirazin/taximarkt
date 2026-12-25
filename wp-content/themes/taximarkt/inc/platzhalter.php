@@ -68,6 +68,23 @@ function tm_platzhalter( $post, $variant = 'wide' ) {
 	return '<svg class="tm-ph" viewBox="0 0 1200 630" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' . esc_attr( 'Taximarkt ' . $label ) . '" xmlns="http://www.w3.org/2000/svg">' . $svg . '</svg>';
 }
 
+/** Karte eines Beitrags (oder einer Seite/eines Treffers in der Suche) für Listen. */
+function tm_beitrag_karte( $p, $eager = false ) {
+	$typ = get_post_type( $p );
+	$h   = '<article class="card">';
+	if ( has_post_thumbnail( $p ) ) {
+		$h .= '<div class="ph" style="aspect-ratio:16/9">' . get_the_post_thumbnail( $p, 'tm-card', array( 'alt' => '', 'loading' => $eager ? 'eager' : 'lazy', 'sizes' => '(max-width:640px) 100vw, 400px' ) ) . '</div>';
+	} elseif ( 'post' === $typ ) {
+		$h .= '<div class="ph" style="aspect-ratio:16/9">' . tm_platzhalter( $p ) . '</div>';
+	}
+	$k  = 'post' === $typ ? implode( ', ', wp_list_pluck( get_the_category( $p->ID ), 'name' ) ) : ( 'page' === $typ ? 'Seite' : get_post_type_object( $typ )->labels->singular_name );
+	$h .= '<div class="bd"><span class="k">' . esc_html( $k ) . '</span>'
+		. '<h2 style="font-size:17px;line-height:1.35"><a href="' . esc_url( get_permalink( $p ) ) . '">' . esc_html( get_the_title( $p ) ) . '</a></h2>'
+		. '<p class="meta">' . esc_html( wp_trim_words( get_the_excerpt( $p ), 22, ' …' ) ) . '</p>'
+		. '<div class="ft"><span class="where">' . esc_html( get_the_date( 'd.m.Y', $p ) ) . '</span></div></div></article>';
+	return $h;
+}
+
 /** PNG für die Social-Vorschau: je Kategorie, sonst allgemein. */
 function tm_og_platzhalter_url( $post ) {
 	$slug = 'news';
