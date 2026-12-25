@@ -17,6 +17,8 @@ $tm_cats = get_the_category();
 				<figure class="mt24" style="margin-left:0;margin-right:0"><?php the_post_thumbnail( 'large', array( 'fetchpriority' => 'high', 'loading' => 'eager', 'style' => 'border-radius:8px;width:100%;height:auto' ) ); ?>
 					<?php if ( get_the_post_thumbnail_caption() ) : ?><figcaption class="muted mt8" style="font-size:13px"><?php the_post_thumbnail_caption(); ?></figcaption><?php endif; ?>
 				</figure>
+				<?php else : ?>
+					<figure class="mt24 wide-img" style="margin-left:0;margin-right:0;aspect-ratio:1200/630"><?php echo tm_platzhalter( get_post() ); // phpcs:ignore ?></figure>
 			<?php endif; ?>
 			<div class="prose mt24"><?php the_content(); ?></div>
 			<?php wp_link_pages(); ?>

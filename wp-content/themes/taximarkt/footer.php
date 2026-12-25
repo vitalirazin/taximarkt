@@ -28,14 +28,14 @@ $tm_col    = function ( $title, $links ) {
 			array( 'Teile & Sonstiges', tm_area_url( 'teile' ) ),
 			array( 'Alle Kategorien', tm_url( 'kategorien' ) ),
 		) );
-		$tm_col( 'Für Unternehmen', array(
+		$tm_col( 'Für Unternehmen', array_values( array_filter( array(
 			array( 'Anzeige aufgeben', tm_url( 'aufgeben' ), 1 ),
-			array( 'Automatisierung', tm_url( 'auto' ) ),
+			TM_AUTO_SICHTBAR ? array( 'Automatisierung', tm_url( 'auto' ) ) : null,
 			array( 'Firmenprofil anlegen', tm_url( 'konto', 'firmenprofil' ), 1 ),
 			array( 'Dienstleister-Verzeichnis', tm_url( 'dienstl' ) ),
 			array( 'Mediadaten', tm_url( 'werben' ) ),
 			array( 'Branchen-News', tm_url( 'news' ) ),
-		) );
+		) ) ) );
 		if ( has_nav_menu( 'footer_service' ) ) {
 			echo '<nav aria-label="Service"><h2>Service</h2>';
 			wp_nav_menu( array( 'theme_location' => 'footer_service', 'container' => false, 'depth' => 1 ) );

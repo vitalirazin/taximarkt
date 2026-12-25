@@ -90,9 +90,12 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 			array( 'Gewerblich inserieren', 'Fahrzeuge und Betriebsanteile mit Firmenangaben anbieten.', tm_url( 'aufgeben' ) ),
 			array( 'Personal finden', 'Stellenanzeigen für Fahrerinnen und Fahrer schalten.', tm_url( 'aufgeben' ) ),
 			array( 'Firmenprofil anlegen', 'Im Dienstleister-Verzeichnis gefunden werden.', tm_url( 'konto', 'firmenprofil' ) ),
-			array( 'Buchhaltung automatisieren', 'Schichtabrechnung, TSE, E-Rechnung und Lohn – mit Rechnern.', tm_url( 'auto' ) ),
+			array( 'Buchhaltung automatisieren', 'Schichtabrechnung, TSE, E-Rechnung und Lohn – mit Rechnern.', TM_AUTO_SICHTBAR ? tm_url( 'auto' ) : '' ),
 			array( 'Werben', 'Banner, Premium-Platzierung und Sponsoring.', tm_url( 'werben' ) ),
 		);
+		$tm_biz = array_filter( $tm_biz, function ( $b ) {
+			return '' !== $b[2];
+		} );
 		foreach ( $tm_biz as $tm_b ) :
 			?>
 			<a class="biz" href="<?php echo esc_url( $tm_b[2] ); ?>"><span style="display:flex;justify-content:space-between;gap:12px"><strong><?php echo esc_html( $tm_b[0] ); ?></strong><?php echo tm_icon( 'arrow' ); // phpcs:ignore ?></span><span class="sec" style="font-size:13.5px"><?php echo esc_html( $tm_b[1] ); ?></span></a>
@@ -124,7 +127,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 	</div>
 	<div class="news-top mt24">
 		<article>
-			<?php if ( has_post_thumbnail( $tm_f ) ) : ?><div class="wide-img"><?php echo get_the_post_thumbnail( $tm_f, 'large', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></div><?php endif; ?>
+			<div class="wide-img"><?php echo has_post_thumbnail( $tm_f ) ? get_the_post_thumbnail( $tm_f, 'large', array( 'alt' => '', 'loading' => 'lazy' ) ) : tm_platzhalter( $tm_f ); // phpcs:ignore ?></div>
 			<span class="muted mt8" style="font-size:12.5px"><?php echo esc_html( implode( ', ', wp_list_pluck( get_the_category( $tm_f->ID ), 'name' ) ) ); ?></span>
 			<h3 style="font-size:26px;line-height:1.25"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_f ) ); ?>" style="text-decoration:none"><?php echo esc_html( get_the_title( $tm_f ) ); ?></a></h3>
 			<p class="sec" style="font-size:16px"><?php echo esc_html( get_the_excerpt( $tm_f ) ); ?></p>
@@ -133,7 +136,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 		<?php if ( $tm_news ) : ?>
 		<ul class="list">
 			<?php foreach ( $tm_news as $tm_n ) : ?>
-				<li><span class="thumb" style="width:96px"><?php echo get_the_post_thumbnail( $tm_n, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ); ?></span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_n ) ); ?>" style="font-weight:600;line-height:1.4;text-decoration:none"><?php echo esc_html( get_the_title( $tm_n ) ); ?></a><span class="muted" style="font-size:12.5px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_n ) ); ?></span></span></li>
+				<li><span class="thumb" style="width:96px"><?php echo has_post_thumbnail( $tm_n ) ? get_the_post_thumbnail( $tm_n, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) : tm_platzhalter( $tm_n, 'thumb' ); // phpcs:ignore ?></span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_n ) ); ?>" style="font-weight:600;line-height:1.4;text-decoration:none"><?php echo esc_html( get_the_title( $tm_n ) ); ?></a><span class="muted" style="font-size:12.5px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_n ) ); ?></span></span></li>
 			<?php endforeach; ?>
 		</ul>
 		<?php endif; ?>

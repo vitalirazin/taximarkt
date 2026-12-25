@@ -27,7 +27,8 @@ $tm_intro = isset( $args['intro'] ) ? $args['intro'] : '';
 				the_post();
 				?>
 				<article class="card">
-					<?php if ( has_post_thumbnail() ) : ?><div class="ph" style="aspect-ratio:16/9"><?php the_post_thumbnail( 'tm-card', array( 'alt' => '', 'loading' => $tm_i < 3 ? 'eager' : 'lazy', 'sizes' => '(max-width:640px) 100vw, 400px' ) ); ?></div><?php endif; ?>
+					<?php if ( has_post_thumbnail() ) : ?><div class="ph" style="aspect-ratio:16/9"><?php the_post_thumbnail( 'tm-card', array( 'alt' => '', 'loading' => $tm_i < 3 ? 'eager' : 'lazy', 'sizes' => '(max-width:640px) 100vw, 400px' ) ); ?></div>
+					<?php elseif ( 'post' === get_post_type() ) : ?><div class="ph" style="aspect-ratio:16/9"><?php echo tm_platzhalter( get_post() ); // phpcs:ignore ?></div><?php endif; ?>
 					<div class="bd">
 						<span class="k"><?php echo esc_html( 'post' === get_post_type() ? implode( ', ', wp_list_pluck( get_the_category(), 'name' ) ) : ( 'page' === get_post_type() ? 'Seite' : get_post_type_object( get_post_type() )->labels->singular_name ) ); ?></span>
 						<h2 style="font-size:17px;line-height:1.35"><a href="<?php the_permalink(); ?>"><?php the_title(); ?></a></h2>
