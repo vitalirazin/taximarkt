@@ -5,7 +5,26 @@
  * Steht im Seiteninhalt ein Block „Neueste Beiträge“, wird nur der Text davor
  * gezeigt (Einleitung); der Block und alles danach (z. B. „Artikel erscheinen in
  * Kürze“) entfallen, weil die Karten sie ersetzen.
+ * Folgeseiten ohne Beiträge (z. B. /news/page/9/) melden 404.
  */
+$tm_seite = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
+$tm_q     = new WP_Query(
+	array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'posts_per_page'      => (int) get_option( 'posts_per_page', 10 ),
+		'paged'               => $tm_seite,
+		'ignore_sticky_posts' => true,
+	)
+);
+if ( $tm_seite > 1 && ! $tm_q->have_posts() ) {
+	global $wp_query;
+	$wp_query->set_404();
+	status_header( 404 );
+	nocache_headers();
+	include get_404_template();
+	return;
+}
 get_header();
 while ( have_posts() ) :
 	the_post();
@@ -33,16 +52,6 @@ while ( have_posts() ) :
 			</nav>
 		<?php endif; ?>
 		<?php
-		$tm_seite = max( 1, (int) get_query_var( 'paged' ), (int) get_query_var( 'page' ) );
-		$tm_q     = new WP_Query(
-			array(
-				'post_type'           => 'post',
-				'post_status'         => 'publish',
-				'posts_per_page'      => (int) get_option( 'posts_per_page', 10 ),
-				'paged'               => $tm_seite,
-				'ignore_sticky_posts' => true,
-			)
-		);
 		if ( $tm_q->have_posts() ) :
 			?>
 			<div class="grid mt32">
