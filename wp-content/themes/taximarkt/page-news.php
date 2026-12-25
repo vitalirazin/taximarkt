@@ -2,15 +2,21 @@
 /**
  * Seite „News“ (/news/): Text der Seite bleibt, darunter die Beiträge als Karten
  * (mit Beitragsbild oder Taximarkt-Platzhalter), Themen-Reiter und Seitenzahlen.
- * Ein im Seiteninhalt stehender Block „Neueste Beiträge“ wird hier ausgelassen,
- * weil die Karten ihn ersetzen.
+ * Steht im Seiteninhalt ein Block „Neueste Beiträge“, wird nur der Text davor
+ * gezeigt (Einleitung); der Block und alles danach (z. B. „Artikel erscheinen in
+ * Kürze“) entfallen, weil die Karten sie ersetzen.
  */
 get_header();
 while ( have_posts() ) :
 	the_post();
-	add_filter( 'render_block_core/latest-posts', '__return_empty_string' );
-	$tm_inhalt = trim( apply_filters( 'the_content', get_the_content() ) );
-	remove_filter( 'render_block_core/latest-posts', '__return_empty_string' );
+	$tm_bl = array();
+	foreach ( parse_blocks( get_the_content() ) as $tm_b ) {
+		if ( 'core/latest-posts' === $tm_b['blockName'] ) {
+			break;
+		}
+		$tm_bl[] = $tm_b;
+	}
+	$tm_inhalt = trim( do_shortcode( wptexturize( implode( '', array_map( 'render_block', $tm_bl ) ) ) ) );
 	?>
 	<div class="wrap" style="padding-top:20px">
 		<?php echo tm_crumb_html(); // phpcs:ignore ?>
