@@ -313,9 +313,23 @@ add_action( 'admin_post_tm_vl_test', function () {
 	exit;
 } );
 
+/** Nur Staging: täglichen Lauf von Hand starten (dort ohne Mails). */
+add_action( 'admin_post_tm_vl_lauf', function () {
+	if ( ! current_user_can( 'manage_options' ) || ! tm_vl_staging() ) {
+		wp_die( 'Nur auf Staging.' );
+	}
+	check_admin_referer( 'tm_vl_lauf' );
+	tm_vl_taeglich();
+	wp_safe_redirect( tm_vl_admin_url( 'lauf_ok' ) );
+	exit;
+} );
+
 function tm_vl_admin_page() {
 	$msg = sanitize_key( $_GET['tm_msg'] ?? '' ); // phpcs:ignore
 	echo '<div class="wrap"><h1>Verlängerung</h1>';
+	if ( 'lauf_ok' === $msg ) {
+		echo '<div class="notice notice-success"><p>Täglicher Lauf ausgeführt (Staging: ohne Mails). Ergebnis im Protokoll.</p></div>';
+	}
 	if ( 'test_ok' === $msg ) {
 		echo '<div class="notice notice-success"><p>Testmail an ' . esc_html( wp_get_current_user()->user_email ) . ' gesendet. Der Link darin funktioniert wirklich: ein Klick auf „Bestätigen“ verlängert die Anzeige.</p></div>';
 	} elseif ( 'test_fehler' === $msg ) {
@@ -326,7 +340,10 @@ function tm_vl_admin_page() {
 	echo $next ? ', nächster Lauf ' . esc_html( wp_date( 'd.m.Y H:i', $next ) ) : '';
 	echo '.</p>';
 	if ( tm_vl_staging() ) {
-		echo '<div class="notice notice-warning inline"><p><strong>Staging:</strong> Ablauf- und Erinnerungsmails werden nicht verschickt, nur Testmails von dieser Seite.</p></div>';
+		echo '<div class="notice notice-warning inline"><p><strong>Staging:</strong> Ablauf- und Erinnerungsmails werden nicht verschickt, nur Testmails von dieser Seite.</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 10px"><input type="hidden" name="action" value="tm_vl_lauf">';
+		wp_nonce_field( 'tm_vl_lauf' );
+		echo '<button class="button">Täglichen Lauf jetzt ausführen (ohne Mails)</button></form></div>';
 	}
 
 	$ids = get_posts( array(
