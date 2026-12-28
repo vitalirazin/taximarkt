@@ -7,7 +7,8 @@
  * sind noindex und nicht in der Sitemap (mit allen Unterseiten).
  *
  * Verschobene Beiträge: alte Adressen /uncategorized/<slug>/ leiten per 301 auf die neue Adresse.
- * Zurückgezogene Beiträge (Entwurf, nicht gelöscht): alle Adressen <kategorie>/<slug>/ → 301 auf /news/.
+ * Zurückgezogene Beiträge (Entwurf, nicht gelöscht): alle Adressen <kategorie>/<slug>/ → 301 auf den
+ * Ersatz-Beitrag oder /news/.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -15,8 +16,14 @@ defined( 'ABSPATH' ) || exit;
 /** Slugs der alten Seiten. „startseite“ = frühere Elementor-Startseite (ID 7), ersetzt durch front-page.php. */
 const TM_ALTE_SEITEN = array( 'startseite' );
 
-/** Slugs zurückgezogener Beiträge (auf Entwurf gesetzt): Adressen leiten auf /news/. */
-const TM_ZURUECKGEZOGEN = array( 'hamburg-bei-nacht-eine-taxifahrt-durch-die-vorweihnachtszeit' );
+/**
+ * Zurückgezogene Beiträge (auf Entwurf gesetzt): Slug => Slug des Ersatz-Beitrags.
+ * Leer oder Ersatz nicht veröffentlicht: Weiterleitung auf /news/.
+ */
+const TM_ZURUECKGEZOGEN = array(
+	'hamburg-bei-nacht-eine-taxifahrt-durch-die-vorweihnachtszeit' => '',
+	'bald-ist-weihnachten-eine-schoene-vorweihnachtszeit'          => 'guten-rutsch-und-ein-frohes-neues-jahr-2027',
+);
 
 /** „Automatisierung“ in Menüs, Icon-Leiste, Footer und Startseite zeigen? */
 const TM_AUTO_SICHTBAR = false;
@@ -96,8 +103,9 @@ add_action( 'template_redirect', function () {
 		return;
 	}
 	$slug = sanitize_title( $parts[1] );
-	if ( in_array( $slug, TM_ZURUECKGEZOGEN, true ) ) {
-		wp_safe_redirect( tm_url( 'news' ), 301, 'Taximarkt' );
+	if ( isset( TM_ZURUECKGEZOGEN[ $slug ] ) ) {
+		$ersatz = TM_ZURUECKGEZOGEN[ $slug ] ? get_page_by_path( TM_ZURUECKGEZOGEN[ $slug ], OBJECT, 'post' ) : null;
+		wp_safe_redirect( $ersatz && 'publish' === $ersatz->post_status ? get_permalink( $ersatz ) : tm_url( 'news' ), 301, 'Taximarkt' );
 		exit;
 	}
 	$p = get_page_by_path( $slug, OBJECT, 'post' );

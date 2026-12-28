@@ -262,29 +262,81 @@ function tm_vl_erinnern_ids() {
 	} ) );
 }
 
-function tm_vl_taeglich() {
-	$mails = ! tm_vl_staging();
+/**
+ * Mail aus dem täglichen Lauf. Rückgabe 'ok' | 'fehler' | 'staging' (Staging: keine Mail;
+ * zum Testen lässt sich dort ein Fehlschlag für eine Anzeige vortäuschen).
+ */
+function tm_vl_senden( $id, $typ ) {
+	if ( tm_vl_staging() ) {
+		return (int) ( $GLOBALS['tm_vl_sim_fehler'] ?? 0 ) === (int) $id ? 'fehler' : 'staging';
+	}
+	return tm_vl_mail( $id, $typ ) ? 'ok' : 'fehler';
+}
 
+/** Fehlgeschlagene Erinnerungen [ id => Ablaufdatum ]; sie werden bei jedem Lauf erneut versucht. */
+function tm_vl_fehler() {
+	tm_vl_umstellen();
+	return (array) get_option( 'tm_vl_fehler', array() );
+}
+
+/**
+ * Einmalig: Erinnerungen, die vor dieser Korrektur fehlschlugen, galten als erledigt.
+ * Jetzt: wieder offen und als fehlgeschlagen markiert (anhand des Protokolls).
+ */
+function tm_vl_umstellen() {
+	if ( get_option( 'tm_vl_v2' ) ) {
+		return;
+	}
+	$done   = (array) get_option( 'tm_vl_erinnert', array() );
+	$fehler = (array) get_option( 'tm_vl_fehler', array() );
+	$letzte = array();
+	foreach ( (array) get_option( 'tm_vl_log', array() ) as $l ) {
+		if ( 0 === strpos( $l['was'], 'Erinnerung' ) ) {
+			$letzte[ $l['id'] ] = $l['was'];
+		}
+	}
+	foreach ( $letzte as $id => $was ) {
+		if ( 'Erinnerung fehlgeschlagen' === $was && isset( $done[ $id ] ) ) {
+			$fehler[ $id ] = $done[ $id ];
+			unset( $done[ $id ] );
+		}
+	}
+	update_option( 'tm_vl_erinnert', $done, false );
+	update_option( 'tm_vl_fehler', $fehler, false );
+	update_option( 'tm_vl_v2', 1, false );
+}
+
+function tm_vl_taeglich() {
 	// 1. Abgelaufene beenden (nicht löschen) und informieren.
 	foreach ( tm_vl_ids( null, time() ) as $id ) {
 		wp_update_post( array( 'ID' => $id, 'post_status' => TM_EXPIRED ) );
-		$ok = $mails ? tm_vl_mail( $id, 'abgelaufen' ) : false;
-		tm_vl_log( $id, 'abgelaufen' . ( $mails ? ( $ok ? ', Mail gesendet' : ', Mail fehlgeschlagen' ) : ', keine Mail (Staging)' ) );
+		$r = tm_vl_senden( $id, 'abgelaufen' );
+		tm_vl_log( $id, 'abgelaufen' . ( 'ok' === $r ? ', Mail gesendet' : ( 'fehler' === $r ? ', Mail fehlgeschlagen' : ', keine Mail (Staging)' ) ) );
 	}
 
-	// 2. Erinnerung vor Ablauf (einmal je Laufzeit).
-	$done = (array) get_option( 'tm_vl_erinnert', array() );
-	foreach ( $done as $k => $v ) {
-		if ( strtotime( $v ) < time() ) {
-			unset( $done[ $k ] );
-		}
-	}
+	// 2. Erinnerung vor Ablauf: einmal je Laufzeit; fehlgeschlagene bei jedem Lauf erneut, bis zum Ablauf.
+	$aktuell = function ( $liste ) { // Einträge abgelaufener Laufzeiten entfernen
+		return array_filter( (array) $liste, function ( $v ) {
+			return strtotime( $v ) >= time();
+		} );
+	};
+	$fehler  = $aktuell( tm_vl_fehler() );
+	$done    = $aktuell( get_option( 'tm_vl_erinnert', array() ) );
 	foreach ( tm_vl_erinnern_ids() as $id ) {
-		$ok          = $mails ? tm_vl_mail( $id, 'erinnerung' ) : false;
-		$done[ $id ] = tm_get( $id, 'expiry' );
-		tm_vl_log( $id, 'Erinnerung' . ( $mails ? ( $ok ? ' gesendet' : ' fehlgeschlagen' ) : ': keine Mail (Staging)' ) );
+		$exp   = tm_get( $id, 'expiry' );
+		$nochm = isset( $fehler[ $id ] ) && $fehler[ $id ] === $exp;
+		$r     = tm_vl_senden( $id, 'erinnerung' );
+		if ( 'fehler' === $r ) {
+			$fehler[ $id ] = $exp; // nicht als erledigt merken → nächster Lauf versucht es erneut
+			tm_vl_log( $id, 'Erinnerung fehlgeschlagen' . ( $nochm ? ' (erneuter Versuch)' : '' ) . ', nächster Versuch beim nächsten Lauf' );
+			continue;
+		}
+		unset( $fehler[ $id ] );
+		$done[ $id ] = $exp;
+		tm_vl_log( $id, 'ok' === $r ? 'Erinnerung gesendet' . ( $nochm ? ' (erneuter Versuch)' : '' ) : 'Erinnerung: keine Mail (Staging)' );
 	}
 	update_option( 'tm_vl_erinnert', $done, false );
+	update_option( 'tm_vl_fehler', $fehler, false );
 }
 add_action( 'tm_daily', 'tm_vl_taeglich', 5 );
 
@@ -319,6 +371,7 @@ add_action( 'admin_post_tm_vl_lauf', function () {
 		wp_die( 'Nur auf Staging.' );
 	}
 	check_admin_referer( 'tm_vl_lauf' );
+	$GLOBALS['tm_vl_sim_fehler'] = (int) ( $_POST['sim_fehler'] ?? 0 ); // phpcs:ignore -- Test: Fehlschlag für diese Anzeige vortäuschen
 	tm_vl_taeglich();
 	wp_safe_redirect( tm_vl_admin_url( 'lauf_ok' ) );
 	exit;
@@ -343,6 +396,7 @@ function tm_vl_admin_page() {
 		echo '<div class="notice notice-warning inline"><p><strong>Staging:</strong> Ablauf- und Erinnerungsmails werden nicht verschickt, nur Testmails von dieser Seite.</p>';
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin:0 0 10px"><input type="hidden" name="action" value="tm_vl_lauf">';
 		wp_nonce_field( 'tm_vl_lauf' );
+		echo '<label>Fehlschlag vortäuschen für Anzeige-ID <input type="number" name="sim_fehler" style="width:90px"></label> ';
 		echo '<button class="button">Täglichen Lauf jetzt ausführen (ohne Mails)</button></form></div>';
 	}
 
@@ -355,14 +409,22 @@ function tm_vl_admin_page() {
 		'orderby'        => 'meta_value',
 		'order'          => 'ASC',
 	) );
-	$done = (array) get_option( 'tm_vl_erinnert', array() );
+	$fehler = tm_vl_fehler();
+	$done   = (array) get_option( 'tm_vl_erinnert', array() );
 	echo '<h2>Anzeigen (aktiv und abgelaufen)</h2><table class="widefat striped"><thead><tr><th>Anzeige</th><th>Status</th><th>Läuft bis</th><th>Erinnerung</th><th>Testmail an mich</th></tr></thead><tbody>';
 	foreach ( $ids as $id ) {
 		$exp = tm_get( $id, 'expiry' );
 		$st  = get_post_status( $id );
 		echo '<tr><td><a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a> <span style="color:#888">#' . (int) $id . '</span></td>';
 		echo '<td>' . ( 'publish' === $st ? 'aktiv' : 'abgelaufen' ) . '</td><td>' . esc_html( tm_vl_datum( $exp ) ) . '</td>';
-		echo '<td>' . ( isset( $done[ $id ] ) && $done[ $id ] === $exp ? 'gesendet' : '–' ) . '</td><td>';
+		if ( isset( $fehler[ $id ] ) && $fehler[ $id ] === $exp ) {
+			$e = '<strong style="color:#b32d2e">fehlgeschlagen</strong><br><small>nächster Versuch beim nächsten Lauf</small>';
+		} elseif ( isset( $done[ $id ] ) && $done[ $id ] === $exp ) {
+			$e = 'gesendet';
+		} else {
+			$e = '–';
+		}
+		echo '<td>' . $e . '</td><td>'; // phpcs:ignore
 		foreach ( array( 'erinnerung' => 'Erinnerung', 'abgelaufen' => 'Ablauf' ) as $k => $l ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline"><input type="hidden" name="action" value="tm_vl_test"><input type="hidden" name="id" value="' . (int) $id . '"><input type="hidden" name="typ" value="' . esc_attr( $k ) . '">';
 			wp_nonce_field( 'tm_vl_test' );
