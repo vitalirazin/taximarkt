@@ -136,7 +136,7 @@ $tm_hero = get_theme_mod( 'tm_hero_image' );
 		<?php if ( $tm_news ) : ?>
 		<ul class="list">
 			<?php foreach ( $tm_news as $tm_n ) : ?>
-				<li><span class="thumb" style="width:96px"><?php echo has_post_thumbnail( $tm_n ) ? get_the_post_thumbnail( $tm_n, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy' ) ) : tm_platzhalter( $tm_n, 'thumb' ); // phpcs:ignore ?></span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_n ) ); ?>" style="font-weight:600;line-height:1.4;text-decoration:none"><?php echo esc_html( get_the_title( $tm_n ) ); ?></a><span class="muted" style="font-size:12.5px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_n ) ); ?></span></span></li>
+				<li><?php if ( has_post_thumbnail( $tm_n ) ) : // Ungeschnittenes 16:9-Bild statt quadratischem Ausschnitt. ?><span class="thumb" style="width:112px;aspect-ratio:16/9"><?php echo get_the_post_thumbnail( $tm_n, 'medium', array( 'alt' => '', 'loading' => 'lazy', 'sizes' => '112px' ) ); ?></span><?php else : ?><span class="thumb" style="width:96px"><?php echo tm_platzhalter( $tm_n, 'thumb' ); // phpcs:ignore ?></span><?php endif; ?><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><a class="stretch" href="<?php echo esc_url( get_permalink( $tm_n ) ); ?>" style="font-weight:600;line-height:1.4;text-decoration:none"><?php echo esc_html( get_the_title( $tm_n ) ); ?></a><span class="muted" style="font-size:12.5px"><?php echo esc_html( get_the_date( 'd.m.Y', $tm_n ) ); ?></span></span></li>
 			<?php endforeach; ?>
 		</ul>
 		<?php endif; ?>
