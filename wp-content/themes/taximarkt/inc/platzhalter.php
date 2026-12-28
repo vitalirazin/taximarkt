@@ -73,7 +73,8 @@ function tm_beitrag_karte( $p, $eager = false ) {
 	$typ = get_post_type( $p );
 	$h   = '<article class="card">';
 	if ( has_post_thumbnail( $p ) ) {
-		$h .= '<div class="ph" style="aspect-ratio:16/9">' . get_the_post_thumbnail( $p, 'tm-card', array( 'alt' => '', 'loading' => $eager ? 'eager' : 'lazy', 'sizes' => '(max-width:640px) 100vw, 400px' ) ) . '</div>';
+		// Beiträge: ungeschnittene Größe (tm-card ist auf 4:3 zugeschnitten und schneidet 16:9-Bilder links/rechts ab).
+		$h .= '<div class="ph" style="aspect-ratio:16/9">' . get_the_post_thumbnail( $p, 'post' === $typ ? 'large' : 'tm-card', array( 'alt' => '', 'loading' => $eager ? 'eager' : 'lazy', 'sizes' => '(max-width:640px) 100vw, 400px' ) ) . '</div>';
 	} elseif ( 'post' === $typ ) {
 		$h .= '<div class="ph" style="aspect-ratio:16/9">' . tm_platzhalter( $p ) . '</div>';
 	}
