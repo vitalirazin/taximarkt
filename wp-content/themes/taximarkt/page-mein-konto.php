@@ -156,7 +156,7 @@ $tm_sec = tm_account_section();
 					echo '<span class="bad" style="font-size:13px">Grund: ' . esc_html( tm_get( $tm_id, 'reject' ) ) . '</span>';
 				}
 				echo '</span><span class="actions">';
-				if ( TM_EXPIRED === $tm_st || ( 'publish' === $tm_st && null !== $tm_days && $tm_days <= 7 ) ) {
+				if ( TM_EXPIRED === $tm_st || ( 'publish' === $tm_st && null !== $tm_days && $tm_days <= 7 && ! tm_get( $tm_id, 'never' ) ) ) {
 					echo $tm_form( 'listing_renew', 'Um 30 Tage verlängern', 'btn sm pri' ); // phpcs:ignore
 				}
 				echo '<a class="btn sm" href="' . esc_url( add_query_arg( 'bearbeiten', $tm_id, tm_url( 'aufgeben' ) ) ) . '">' . tm_icon( 'edit', 14 ) . 'Bearbeiten</a>'; // phpcs:ignore

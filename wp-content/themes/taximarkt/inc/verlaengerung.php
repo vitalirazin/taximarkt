@@ -416,8 +416,11 @@ function tm_vl_admin_page() {
 		$exp = tm_get( $id, 'expiry' );
 		$st  = get_post_status( $id );
 		echo '<tr><td><a href="' . esc_url( get_edit_post_link( $id ) ) . '">' . esc_html( get_the_title( $id ) ) . '</a> <span style="color:#888">#' . (int) $id . '</span></td>';
-		echo '<td>' . ( 'publish' === $st ? 'aktiv' : 'abgelaufen' ) . '</td><td>' . esc_html( tm_vl_datum( $exp ) ) . '</td>';
-		if ( isset( $fehler[ $id ] ) && $fehler[ $id ] === $exp ) {
+		$unb = function_exists( 'tm_unb' ) && tm_unb( $id );
+		echo '<td>' . ( 'publish' === $st ? 'aktiv' : 'abgelaufen' ) . '</td><td>' . ( $unb ? '<strong>∞</strong> unbegrenzt' : esc_html( tm_vl_datum( $exp ) ) ) . '</td>';
+		if ( $unb ) {
+			$e = '– (unbegrenzt)';
+		} elseif ( isset( $fehler[ $id ] ) && $fehler[ $id ] === $exp ) {
 			$e = '<strong style="color:#b32d2e">fehlgeschlagen</strong><br><small>nächster Versuch beim nächsten Lauf</small>';
 		} elseif ( isset( $done[ $id ] ) && $done[ $id ] === $exp ) {
 			$e = 'gesendet';
