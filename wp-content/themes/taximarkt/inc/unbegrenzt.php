@@ -161,7 +161,7 @@ add_action( 'manage_' . TM_PT . '_posts_custom_column', function ( $col, $id ) {
 	$unb   = tm_unb( $id );
 	$autor = tm_unb_user( get_post_field( 'post_author', $id ) );
 	if ( $unb ) {
-		echo '<strong title="Unbegrenzte Laufzeit" style="font-size:16px">∞</strong> unbegrenzt' . ( $autor ? '<br><small>über Benutzer</small>' : '' );
+		echo '<span style="white-space:nowrap"><strong title="Unbegrenzte Laufzeit" style="font-size:16px">∞</strong> unbegrenzt</span>' . ( $autor ? '<br><small style="white-space:nowrap">über Benutzer</small>' : '' );
 	} else {
 		$e = tm_get( $id, 'expiry' );
 		echo esc_html( $e ? wp_date( 'd.m.Y', strtotime( $e ) ) : '–' );
