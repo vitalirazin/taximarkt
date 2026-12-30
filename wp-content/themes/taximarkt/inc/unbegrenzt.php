@@ -97,6 +97,26 @@ add_action( 'save_post_' . TM_PT, function ( $id, $post ) {
 	}
 }, 30, 2 );
 
+/* ------------------------------------------------------------ Google-Markup */
+
+// Stellenanzeigen mit unbegrenzter Laufzeit: kein „validThrough“. Das Core-Plugin baut das Markup
+// in wp_head (Priorität 2) aus dem Ablaufdatum und lässt leere Werte weg; nur währenddessen
+// liefert das Ablaufdatum dieser Anzeige einen leeren Wert. Normale Anzeigen bleiben unverändert.
+add_action( 'wp_head', function () {
+	if ( ! is_singular( TM_PT ) || ! tm_unb( get_queried_object_id() ) ) {
+		return;
+	}
+	$id  = get_queried_object_id();
+	$key = tm_meta_key( 'expiry' );
+	$f   = function ( $v, $oid, $k ) use ( $id, $key ) {
+		return ( (int) $oid === $id && $k === $key ) ? '' : $v;
+	};
+	add_filter( 'get_post_metadata', $f, 10, 3 );
+	add_action( 'wp_head', function () use ( $f ) {
+		remove_filter( 'get_post_metadata', $f, 10 );
+	}, 3 );
+}, 1 );
+
 /* ------------------------------------------------------------ Bearbeiten-Fenster */
 
 // Kasten „Prüfung“ des Core-Plugins übernehmen, nur die Laufzeit-Zeilen ersetzen.
