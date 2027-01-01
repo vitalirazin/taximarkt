@@ -8,7 +8,11 @@ $tm_logged = is_user_logged_in();
 $tm_favs   = $tm_logged ? count( tm_get_favs() ) : 0;
 $tm_unread = $tm_logged ? tm_unread_count() : 0;
 $tm_area   = tm_current_area();
-$tm_latest = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 1, 'no_found_rows' => true ) );
+// „Aktuell“: neuester Beitrag der Kategorie News (nicht die Ratgeber aus „Info“), sonst der neueste Beitrag.
+$tm_latest = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 1, 'no_found_rows' => true, 'category_name' => 'news' ) );
+if ( ! $tm_latest ) {
+	$tm_latest = get_posts( array( 'post_type' => 'post', 'posts_per_page' => 1, 'no_found_rows' => true ) );
+}
 $tm_groups = tm_grouped_cats();
 $tm_auto   = TM_AUTO_SICHTBAR ? get_page_by_path( 'automatisierung' ) : null; // vorerst ausgeblendet (inc/weiterleitungen.php)
 $tm_autos  = $tm_auto ? get_pages( array( 'parent' => $tm_auto->ID, 'sort_column' => 'menu_order,post_title' ) ) : array();

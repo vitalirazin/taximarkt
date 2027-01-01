@@ -22,7 +22,9 @@ const TM_ALTE_SEITEN = array( 'startseite' );
  */
 const TM_ZURUECKGEZOGEN = array(
 	'hamburg-bei-nacht-eine-taxifahrt-durch-die-vorweihnachtszeit' => '',
-	'bald-ist-weihnachten-eine-schoene-vorweihnachtszeit'          => 'guten-rutsch-und-ein-frohes-neues-jahr-2027',
+	'bald-ist-weihnachten-eine-schoene-vorweihnachtszeit'          => '',
+	'schoene-feiertage-wuenscht-taximarkt-deutschland'             => '',
+	'guten-rutsch-und-ein-frohes-neues-jahr-2027'                  => '',
 );
 
 /** „Automatisierung“ in Menüs, Icon-Leiste, Footer und Startseite zeigen? */
